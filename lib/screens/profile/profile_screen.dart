@@ -1,0 +1,210 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import '../../providers/farmer_profile_provider.dart';
+import '../../widgets/completion_progress_bar.dart';
+import '../../widgets/profile_avatar.dart';
+
+class ProfileScreen extends ConsumerWidget {
+  const ProfileScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profileAsync = ref.watch(farmerProfileProvider);
+
+    return Scaffold(
+      backgroundColor: const Color(0xFF0d0d0d),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF1B5E20),
+        foregroundColor: Colors.white,
+        title: const Text('My Profile'),
+        centerTitle: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.edit_rounded),
+            onPressed: () => context.push('/edit-profile'),
+          ),
+        ],
+      ),
+      body: profileAsync.when(
+        loading: () => const Center(
+            child: CircularProgressIndicator(color: Color(0xFF00E676))),
+        error: (e, _) => Center(
+            child: Text('Error: $e',
+                style: const TextStyle(color: Colors.redAccent))),
+        data: (farmer) {
+          if (farmer == null) {
+            return const Center(
+                child: Text('No profile found.',
+                    style: TextStyle(color: Colors.white70)));
+          }
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              children: [
+                const SizedBox(height: 12),
+                ProfileAvatar(
+                    name: farmer.fullName,
+                    imageUrl: farmer.profileImageUrl,
+                    radius: 56),
+                const SizedBox(height: 16),
+                Text(farmer.fullName,
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold)),
+                Text(farmer.email,
+                    style:
+                        const TextStyle(color: Colors.white54, fontSize: 14)),
+                const SizedBox(height: 24),
+                // Completion
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF1a2a1a),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                        color: const Color(0xFF00E676).withValues(alpha: 0.2)),
+                  ),
+                  child: Column(children: [
+                    CompletionProgressBar(
+                        percentage: farmer.completionPercentage),
+                    if (farmer.missingFields.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: farmer.missingFields
+                            .map((f) => Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 10, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color:
+                                        Colors.orange.withValues(alpha: 0.1),
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(
+                                        color: Colors.orange
+                                            .withValues(alpha: 0.3)),
+                                  ),
+                                  child: Text('+ $f',
+                                      style: const TextStyle(
+                                          color: Colors.orange, fontSize: 11)),
+                                ))
+                            .toList(),
+                      ),
+                    ],
+                  ]),
+                ),
+                const SizedBox(height: 24),
+                _Section(title: 'Personal Info', icon: Icons.person_rounded,
+                    children: [
+                  _Row('Phone', farmer.phoneNumber ?? 'Not set'),
+                ]),
+                const SizedBox(height: 16),
+                _Section(
+                    title: 'Location', icon: Icons.location_on_rounded,
+                    children: [
+                  _Row('State', farmer.state ?? 'Not set'),
+                  _Row('District', farmer.district ?? 'Not set'),
+                  _Row('Village', farmer.villageAddress ?? 'Not set'),
+                ]),
+                const SizedBox(height: 16),
+                _Section(title: 'Farm Details', icon: Icons.grass_rounded,
+                    children: [
+                  _Row('Preferred Crops',
+                      farmer.preferredCrops.isEmpty
+                          ? 'Not set'
+                          : farmer.preferredCrops.join(', ')),
+                  _Row('Total Land',
+                      farmer.totalLandArea != null
+                          ? '${farmer.totalLandArea} acres'
+                          : 'Not set'),
+                ]),
+                const SizedBox(height: 24),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: () => context.push('/edit-profile'),
+                    icon: const Icon(Icons.edit_rounded),
+                    label: const Text('Edit Profile'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF2E7D32),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 24),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _Section extends StatelessWidget {
+  final String title;
+  final IconData icon;
+  final List<Widget> children;
+  const _Section(
+      {required this.title, required this.icon, required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+          color: const Color(0xFF141414),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.white10)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+          child: Row(children: [
+            Icon(icon, color: const Color(0xFF00E676), size: 18),
+            const SizedBox(width: 8),
+            Text(title,
+                style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14)),
+          ]),
+        ),
+        const Divider(color: Colors.white10, height: 1),
+        ...children,
+      ]),
+    );
+  }
+}
+
+class _Row extends StatelessWidget {
+  final String label;
+  final String value;
+  const _Row(this.label, this.value);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SizedBox(
+            width: 100,
+            child: Text(label,
+                style:
+                    const TextStyle(color: Colors.white38, fontSize: 13))),
+        Expanded(
+          child: Text(value,
+              style: TextStyle(
+                  color: value == 'Not set' ? Colors.white24 : Colors.white,
+                  fontSize: 13,
+                  fontWeight: value == 'Not set'
+                      ? FontWeight.normal
+                      : FontWeight.w500)),
+        ),
+      ]),
+    );
+  }
+}

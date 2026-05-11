@@ -1,0 +1,179 @@
+import 'dart:io';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../models/field_model.dart';
+import '../models/listing_model.dart';
+import 'auth_provider.dart';
+import 'listing_provider.dart';
+
+class ListingWizardState {
+  final int currentStep;
+  final FieldModel? selectedField;
+  final String biomassType;
+  final double moistureLevel;
+  final double residueQuantity;
+  final DateTime? harvestDate;
+  
+  final List<File> images;
+  
+  final double expectedPrice;
+  final DateTime? pickupDate;
+  final bool storageAvailability;
+  final String notes;
+
+  final bool isSubmitting;
+  final String? error;
+
+  ListingWizardState({
+    this.currentStep = 0,
+    this.selectedField,
+    this.biomassType = '',
+    this.moistureLevel = 0.0,
+    this.residueQuantity = 0.0,
+    this.harvestDate,
+    this.images = const [],
+    this.expectedPrice = 0.0,
+    this.pickupDate,
+    this.storageAvailability = false,
+    this.notes = '',
+    this.isSubmitting = false,
+    this.error,
+  });
+
+  ListingWizardState copyWith({
+    int? currentStep,
+    FieldModel? selectedField,
+    String? biomassType,
+    double? moistureLevel,
+    double? residueQuantity,
+    DateTime? harvestDate,
+    List<File>? images,
+    double? expectedPrice,
+    DateTime? pickupDate,
+    bool? storageAvailability,
+    String? notes,
+    bool? isSubmitting,
+    String? error,
+  }) {
+    return ListingWizardState(
+      currentStep: currentStep ?? this.currentStep,
+      selectedField: selectedField ?? this.selectedField,
+      biomassType: biomassType ?? this.biomassType,
+      moistureLevel: moistureLevel ?? this.moistureLevel,
+      residueQuantity: residueQuantity ?? this.residueQuantity,
+      harvestDate: harvestDate ?? this.harvestDate,
+      images: images ?? this.images,
+      expectedPrice: expectedPrice ?? this.expectedPrice,
+      pickupDate: pickupDate ?? this.pickupDate,
+      storageAvailability: storageAvailability ?? this.storageAvailability,
+      notes: notes ?? this.notes,
+      isSubmitting: isSubmitting ?? this.isSubmitting,
+      error: error, // Can be null to clear
+    );
+  }
+}
+
+class ListingWizardNotifier extends StateNotifier<ListingWizardState> {
+  final Ref _ref;
+
+  ListingWizardNotifier(this._ref) : super(ListingWizardState());
+
+  void setStep(int step) {
+    state = state.copyWith(currentStep: step, error: null);
+  }
+
+  void updateCropDetails({
+    FieldModel? field,
+    String? biomassType,
+    double? moistureLevel,
+    double? residueQuantity,
+    DateTime? harvestDate,
+  }) {
+    state = state.copyWith(
+      selectedField: field ?? state.selectedField,
+      biomassType: biomassType ?? state.biomassType,
+      moistureLevel: moistureLevel ?? state.moistureLevel,
+      residueQuantity: residueQuantity ?? state.residueQuantity,
+      harvestDate: harvestDate ?? state.harvestDate,
+      error: null,
+    );
+  }
+
+  void addImage(File image) {
+    state = state.copyWith(images: [...state.images, image], error: null);
+  }
+
+  void removeImage(int index) {
+    final updated = List<File>.from(state.images)..removeAt(index);
+    state = state.copyWith(images: updated, error: null);
+  }
+
+  void updateLogistics({
+    double? expectedPrice,
+    DateTime? pickupDate,
+    bool? storageAvailability,
+    String? notes,
+  }) {
+    state = state.copyWith(
+      expectedPrice: expectedPrice ?? state.expectedPrice,
+      pickupDate: pickupDate ?? state.pickupDate,
+      storageAvailability: storageAvailability ?? state.storageAvailability,
+      notes: notes ?? state.notes,
+      error: null,
+    );
+  }
+
+  Future<bool> submitListing() async {
+    state = state.copyWith(isSubmitting: true, error: null);
+    
+    try {
+      final user = _ref.read(currentUserProvider);
+      final farmerId = user?['id'] as String? ?? '';
+      if (farmerId.isEmpty) throw Exception('User not logged in');
+      if (state.selectedField == null) throw Exception('No field selected');
+      
+      final listing = ListingModel(
+        id: '',
+        farmerId: farmerId,
+        fieldId: state.selectedField!.id,
+        cropType: state.selectedField!.cropType ?? 'Unknown',
+        biomassType: state.biomassType,
+        residueQuantity: state.residueQuantity,
+        moistureLevel: state.moistureLevel,
+        expectedPrice: state.expectedPrice,
+        estimatedMarketPrice: state.expectedPrice, // Or fetch from AI logic
+        harvestDate: state.harvestDate,
+        pickupDate: state.pickupDate,
+        storageAvailability: state.storageAvailability,
+        notes: state.notes,
+        status: ListingStatus.pending,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      );
+
+      final success = await _ref.read(listingNotifierProvider.notifier).createListingWithImages(
+        listing: listing,
+        images: state.images,
+      );
+
+      if (success) {
+        state = state.copyWith(isSubmitting: false);
+        return true;
+      } else {
+        final errorMsg = _ref.read(listingNotifierProvider).error?.toString() ?? 'Failed to submit listing';
+        state = state.copyWith(isSubmitting: false, error: errorMsg);
+        return false;
+      }
+    } catch (e) {
+      state = state.copyWith(isSubmitting: false, error: e.toString());
+      return false;
+    }
+  }
+
+  void reset() {
+    state = ListingWizardState();
+  }
+}
+
+final listingWizardProvider = StateNotifierProvider.autoDispose<ListingWizardNotifier, ListingWizardState>((ref) {
+  return ListingWizardNotifier(ref);
+});

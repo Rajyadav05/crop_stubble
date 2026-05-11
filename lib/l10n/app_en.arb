@@ -1,0 +1,29 @@
+{
+  "@@locale": "en",
+  "appTitle": "Crop Stubble Marketplace",
+  "@appTitle": {
+    "description": "The title of the application"
+  },
+  "login": "Login",
+  "logout": "Logout",
+  "dashboard": "Dashboard",
+  "settings": "Settings",
+  "language": "Language",
+  "languageSettings": "Language Settings",
+  "selectLanguage": "Select Language",
+  "savePreferences": "Save Preferences",
+  "english": "English",
+  "hindi": "Hindi",
+  "marathi": "Marathi",
+  "myListings": "My Listings",
+  "orders": "Orders",
+  "logistics": "Logistics",
+  "payments": "Payments",
+  "notifications": "Notifications",
+  "error": "Error",
+  "retry": "Retry",
+  "success": "Success",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "noDataFound": "No data found."
+}
