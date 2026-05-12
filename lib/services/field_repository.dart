@@ -16,19 +16,47 @@ class FieldRepository {
   /// Fetches saved fields for a specific farmer ordered by most-recently created first.
   static Future<List<FieldModel>> fetchAll(String farmerId) async {
     try {
+      // Debug Log: Starting query
+      print(
+          '[FIELD_REPOSITORY] Querying fields table WHERE farmer_id = $farmerId OR user_id = $farmerId');
+
       final response = await _client
           .from(_table)
           .select()
-          .eq('farmer_id', farmerId)
+          .or('farmer_id.eq.$farmerId,user_id.eq.$farmerId')
           .order('created_at', ascending: false);
 
-      return (response as List)
-          .map((row) => FieldModel.fromJson(row))
-          .toList();
+      // Debug Log: Query response
+      if (response is List) {
+        print(
+            '[FIELD_REPOSITORY] Query returned ${response.length} rows');
+
+        if (response.isEmpty) {
+          print(
+              '[FIELD_REPOSITORY] ⚠️ WARNING: No fields found for ID: $farmerId');
+          print('[FIELD_REPOSITORY] This could mean:');
+          print('[FIELD_REPOSITORY]   1. Farmer has no fields created yet');
+          print(
+              '[FIELD_REPOSITORY]   2. Farmer ID is incorrect or not linked to any fields');
+          print('[FIELD_REPOSITORY]   3. Database relationship is broken');
+        }
+
+        return response.map((row) {
+          if (row is Map<String, dynamic>) {
+            return FieldModel.fromJson(row);
+          }
+          return null;
+        }).where((e) => e != null).cast<FieldModel>().toList();
+      }
+
+      print('[FIELD_REPOSITORY] ⚠️ WARNING: Unexpected response type: ${response.runtimeType}');
+      return [];
     } on PostgrestException catch (e) {
+      print('[FIELD_REPOSITORY] PostgreSQL Error: ${e.message}');
       throw Exception('Failed to load fields: ${e.message}');
     } catch (e) {
-      throw Exception('Network error while loading fields. Check connection.');
+      print('[FIELD_REPOSITORY] Unexpected error while loading fields: $e');
+      throw Exception('Network error while loading fields');
     }
   }
 
@@ -38,7 +66,7 @@ class FieldRepository {
   /// server-generated `id` and `created_at`.
   static Future<FieldModel> save(FieldModel field) async {
     final payload = field.toInsertJson();
-    
+
     // UUID Defense: farmer_id must be a valid UUID or null, never ""
     if (payload['farmer_id'] == '') {
       throw Exception('Field cannot be saved: farmer_id is an empty string.');
@@ -48,11 +76,8 @@ class FieldRepository {
     }
 
     try {
-      final response = await _client
-          .from(_table)
-          .insert(payload)
-          .select()
-          .single();
+      final response =
+          await _client.from(_table).insert(payload).select().single();
 
       return FieldModel.fromJson(response);
     } on PostgrestException catch (e) {
@@ -60,13 +85,14 @@ class FieldRepository {
       print('Payload: $payload');
       throw Exception('Failed to save field: ${e.message}');
     } catch (e) {
-      throw Exception('Network error while saving. Check connection.');
+      print('Unexpected error while saving field: $e');
+      throw Exception('Failed to save field: $e');
     }
   }
 
   // ── Update ─────────────────────────────────────────────────────────────────
 
-  /// Updates only the [fieldName] and [cropType] for a specific field.
+  /// Updates only the [fieldName] for a specific field.
   static Future<FieldModel> updateMetadata(
       String id, String fieldName, String? cropType) async {
     try {
@@ -74,7 +100,6 @@ class FieldRepository {
           .from(_table)
           .update({
             'field_name': fieldName,
-            'crop_type': cropType,
           })
           .eq('id', id)
           .select()
@@ -82,9 +107,11 @@ class FieldRepository {
 
       return FieldModel.fromJson(response);
     } on PostgrestException catch (e) {
+      print('Postgres error while updating field: ${e.message}');
       throw Exception('Failed to update field: ${e.message}');
     } catch (e) {
-      throw Exception('Network error while updating. Check connection.');
+      print('Unexpected error while updating field: $e');
+      throw Exception('Failed to update field: $e');
     }
   }
 
@@ -95,9 +122,11 @@ class FieldRepository {
     try {
       await _client.from(_table).delete().eq('id', id);
     } on PostgrestException catch (e) {
+      print('Postgres error while deleting field: ${e.message}');
       throw Exception('Failed to delete field: ${e.message}');
     } catch (e) {
-      throw Exception('Network error while deleting. Check connection.');
+      print('Unexpected error while deleting field: $e');
+      throw Exception('Failed to delete field: $e');
     }
   }
 }

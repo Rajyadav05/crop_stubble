@@ -26,12 +26,6 @@ class ListingNotifier extends StateNotifier<AsyncValue<ListingModel?>> {
   }) async {
     state = const AsyncValue.loading();
     try {
-      // 1. Check for duplicates
-      final isDuplicate = await _repository.checkDuplicateListing(listing.fieldId);
-      if (isDuplicate) {
-        throw Exception('An active listing for this field already exists.');
-      }
-
       // 2. Create listing record first
       final createdListing = await _repository.createListing(listing);
 
@@ -96,11 +90,19 @@ final listingNotifierProvider =
 // ── Future Provider for My Listings ──────────────────────────────────────────
 
 final farmerListingsProvider = FutureProvider.autoDispose<List<ListingModel>>((ref) async {
-  final user = ref.watch(currentUserProvider);
-  if (user == null) return [];
+  final authUser = Supabase.instance.client.auth.currentUser;
+  if (authUser == null) return [];
+  
+  final farmerRes = await Supabase.instance.client
+      .from('farmers')
+      .select('id')
+      .eq('user_id', authUser.id)
+      .maybeSingle();
+      
+  if (farmerRes == null) return [];
   
   final repository = ref.watch(listingRepositoryProvider);
-  return await repository.fetchFarmerListings(user['id'] as String);
+  return await repository.fetchFarmerListings(farmerRes['id'] as String);
 });
 
 final listingImagesProvider = FutureProvider.family.autoDispose<List<ListingImageModel>, String>((ref, listingId) async {

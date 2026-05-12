@@ -23,21 +23,27 @@ final listingSearchQueryProvider = StateProvider<String>((ref) => '');
 // ── Raw Listings Fetcher ─────────────────────────────────────────────────────
 
 final rawMyListingsProvider = FutureProvider<List<ListingModel>>((ref) async {
-  final user = ref.watch(currentUserProvider);
+  final user = ref.read(currentUserProvider);
   if (user == null) return [];
   
+  final farmerId = user['id'] as String?;
+  if (farmerId == null || farmerId.isEmpty) return [];
+  
   final repo = ref.watch(listingManagementRepositoryProvider);
-  return repo.fetchMyListings(user['id'] as String);
+  return repo.fetchMyListings(farmerId);
 });
 
 // ── Analytics Fetcher ────────────────────────────────────────────────────────
 
 final listingAnalyticsProvider = FutureProvider<ListingAnalyticsModel>((ref) async {
-  final user = ref.watch(currentUserProvider);
+  final user = ref.read(currentUserProvider);
   if (user == null) return const ListingAnalyticsModel();
   
+  final farmerId = user['id'] as String?;
+  if (farmerId == null || farmerId.isEmpty) return const ListingAnalyticsModel();
+  
   final repo = ref.watch(listingManagementRepositoryProvider);
-  return repo.fetchListingAnalytics(user['id'] as String);
+  return repo.fetchListingAnalytics(farmerId);
 });
 
 // ── Filtered & Sorted Listings ───────────────────────────────────────────────

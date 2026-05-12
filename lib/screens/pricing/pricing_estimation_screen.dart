@@ -11,10 +11,12 @@ class PricingEstimationScreen extends ConsumerStatefulWidget {
   const PricingEstimationScreen({super.key});
 
   @override
-  ConsumerState<PricingEstimationScreen> createState() => _PricingEstimationScreenState();
+  ConsumerState<PricingEstimationScreen> createState() =>
+      _PricingEstimationScreenState();
 }
 
-class _PricingEstimationScreenState extends ConsumerState<PricingEstimationScreen> {
+class _PricingEstimationScreenState
+    extends ConsumerState<PricingEstimationScreen> {
   FieldModel? _selectedField;
   String? _selectedCrop;
   final _tonnesController = TextEditingController();
@@ -29,52 +31,57 @@ class _PricingEstimationScreenState extends ConsumerState<PricingEstimationScree
   void _onFieldSelected(FieldModel field) {
     setState(() {
       _selectedField = field;
-      
+
       // Ensure the crop type is supported by our rule engine (AppConstants)
-      if (field.cropType != null && AppConstants.biomassRates.containsKey(field.cropType)) {
+      if (field.cropType != null &&
+          AppConstants.biomassRates.containsKey(field.cropType)) {
         _selectedCrop = field.cropType;
       } else {
         _selectedCrop = null;
       }
 
       final cropFactor = AppConstants.residueFactors[_selectedCrop] ?? 2.5;
-      _tonnesController.text = (field.areaAcres * cropFactor).toStringAsFixed(1);
-      
+      _tonnesController.text =
+          (field.areaAcres * cropFactor).toStringAsFixed(1);
+
       // Calculate distance to demo industry
       if (field.coordinates.isNotEmpty) {
         final fieldCenter = field.coordinates.first; // Simplified
         _distanceKm = ref.read(pricingServiceProvider).calculateDistance(
-          fieldCenter.latitude,
-          fieldCenter.longitude,
-          AppConstants.demoIndustryLat,
-          AppConstants.demoIndustryLng,
-        );
+              fieldCenter.latitude,
+              fieldCenter.longitude,
+              AppConstants.demoIndustryLat,
+              AppConstants.demoIndustryLng,
+            );
       }
     });
   }
 
   void _calculate() {
     if (_selectedField == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please select a field.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Please select a field.')));
       return;
     }
     if (_selectedCrop == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please select a crop type.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Please select a crop type.')));
       return;
     }
-    
+
     final tonnes = double.tryParse(_tonnesController.text) ?? 0.0;
     if (tonnes <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please enter a valid estimated weight in tonnes.')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Please enter a valid estimated weight in tonnes.')));
       return;
     }
 
     ref.read(pricingNotifierProvider.notifier).calculate(
-      fieldId: _selectedField!.id,
-      cropType: _selectedCrop!,
-      tonnes: tonnes,
-      distance: _distanceKm,
-    );
+          fieldId: _selectedField!.id,
+          cropType: _selectedCrop!,
+          tonnes: tonnes,
+          distance: _distanceKm,
+        );
   }
 
   Future<void> _save() async {
@@ -110,10 +117,10 @@ class _PricingEstimationScreenState extends ConsumerState<PricingEstimationScree
             fieldsAsync.when(
               data: (fields) => _buildFieldSelector(fields),
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Text('Error: $e', style: const TextStyle(color: Colors.red)),
+              error: (e, _) =>
+                  Text('Error: $e', style: const TextStyle(color: Colors.red)),
             ),
             const SizedBox(height: 24),
-            
             if (_selectedField != null) ...[
               _buildSectionTitle('2. Confirm Details'),
               _buildCropDropdown(),
@@ -122,7 +129,6 @@ class _PricingEstimationScreenState extends ConsumerState<PricingEstimationScree
               const SizedBox(height: 16),
               _buildDistanceInfo(),
               const SizedBox(height: 32),
-              
               ElevatedButton.icon(
                 onPressed: _calculate,
                 icon: const Icon(Icons.calculate_rounded),
@@ -134,17 +140,16 @@ class _PricingEstimationScreenState extends ConsumerState<PricingEstimationScree
                 ),
               ),
             ],
-            
             const SizedBox(height: 32),
-            
             estimationAsync.when(
-              data: (estimation) => estimation != null 
+              data: (estimation) => estimation != null
                   ? PricingBreakdownCard(
                       estimation: estimation,
                       onSave: _save,
                     )
                   : const SizedBox.shrink(),
-              loading: () => const Center(child: CircularProgressIndicator(color: Color(0xFF00E676))),
+              loading: () => const Center(
+                  child: CircularProgressIndicator(color: Color(0xFF00E676))),
               error: (e, _) => _buildErrorState(e.toString()),
             ),
           ],
@@ -158,14 +163,45 @@ class _PricingEstimationScreenState extends ConsumerState<PricingEstimationScree
       padding: const EdgeInsets.only(bottom: 12),
       child: Text(
         title,
-        style: const TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 1.2),
+        style: const TextStyle(
+            color: Colors.white70,
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
+            letterSpacing: 1.2),
       ),
     );
   }
 
   Widget _buildFieldSelector(List<FieldModel> fields) {
     if (fields.isEmpty) {
-      return const Text('No fields found. Map a field first.', style: TextStyle(color: Colors.white54));
+      return Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.orange.withOpacity(0.1),
+          border: Border.all(color: Colors.orange),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('No Fields Found',
+                style: TextStyle(
+                    color: Colors.orange,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16)),
+            const SizedBox(height: 8),
+            const Text(
+                'You need to create at least one field to calculate pricing estimations.',
+                style: TextStyle(color: Colors.white70)),
+            const SizedBox(height: 12),
+            ElevatedButton.icon(
+              onPressed: () => context.go('/home'),
+              icon: const Icon(Icons.add),
+              label: const Text('Create Your First Field'),
+            ),
+          ],
+        ),
+      );
     }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -176,13 +212,17 @@ class _PricingEstimationScreenState extends ConsumerState<PricingEstimationScree
       child: DropdownButtonHideUnderline(
         child: DropdownButton<FieldModel>(
           value: _selectedField,
-          hint: const Text('Choose a field', style: TextStyle(color: Colors.white38)),
+          hint: const Text('Choose a field',
+              style: TextStyle(color: Colors.white38)),
           dropdownColor: const Color(0xFF1a1a1a),
           isExpanded: true,
-          items: fields.map((f) => DropdownMenuItem(
-            value: f,
-            child: Text(f.fieldName, style: const TextStyle(color: Colors.white)),
-          )).toList(),
+          items: fields
+              .map((f) => DropdownMenuItem(
+                    value: f,
+                    child: Text(f.fieldName,
+                        style: const TextStyle(color: Colors.white)),
+                  ))
+              .toList(),
           onChanged: (f) => f != null ? _onFieldSelected(f) : null,
         ),
       ),
@@ -199,13 +239,16 @@ class _PricingEstimationScreenState extends ConsumerState<PricingEstimationScree
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           value: _selectedCrop,
-          hint: const Text('Select Crop', style: TextStyle(color: Colors.white38)),
+          hint: const Text('Select Crop',
+              style: TextStyle(color: Colors.white38)),
           dropdownColor: const Color(0xFF1a1a1a),
           isExpanded: true,
-          items: AppConstants.biomassRates.keys.map((c) => DropdownMenuItem(
-            value: c,
-            child: Text(c, style: const TextStyle(color: Colors.white)),
-          )).toList(),
+          items: AppConstants.biomassRates.keys
+              .map((c) => DropdownMenuItem(
+                    value: c,
+                    child: Text(c, style: const TextStyle(color: Colors.white)),
+                  ))
+              .toList(),
           onChanged: (c) => setState(() => _selectedCrop = c),
         ),
       ),
@@ -245,18 +288,22 @@ class _PricingEstimationScreenState extends ConsumerState<PricingEstimationScree
       decoration: BoxDecoration(
         color: const Color(0xFF2E7D32).withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF2E7D32).withValues(alpha: 0.3)),
+        border:
+            Border.all(color: const Color(0xFF2E7D32).withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
-          const Icon(Icons.local_shipping_rounded, color: Color(0xFF69F0AE), size: 20),
+          const Icon(Icons.local_shipping_rounded,
+              color: Color(0xFF69F0AE), size: 20),
           const SizedBox(width: 12),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Transport Distance', style: TextStyle(color: Colors.white54, fontSize: 12)),
-              Text('${_distanceKm.toStringAsFixed(1)} KM (to Demo Industry)', 
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+              const Text('Transport Distance',
+                  style: TextStyle(color: Colors.white54, fontSize: 12)),
+              Text('${_distanceKm.toStringAsFixed(1)} KM (to Demo Industry)',
+                  style: const TextStyle(
+                      color: Colors.white, fontWeight: FontWeight.bold)),
             ],
           ),
         ],

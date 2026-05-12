@@ -16,15 +16,24 @@ class FarmerService {
   /// Fetch farmer profile by their auth UID.
   Future<Farmer?> fetchProfile(String authUid) async {
     try {
+      // New schema may store the Supabase auth UID in `farmers.user_id`.
+      // Try matching `user_id` first, then fall back to `id` to remain compatible.
+      print('[FARMER_SERVICE] Looking up farmer by auth UID: $authUid');
       final data = await _supabase
           .from('farmers')
           .select()
-          .eq('id', authUid)
+          .or('user_id.eq.$authUid,id.eq.$authUid')
           .maybeSingle();
 
-      if (data == null) return null;
+      if (data == null) {
+        print('[FARMER_SERVICE] No farmer row found for auth UID: $authUid');
+        return null;
+      }
+      print(
+          '[FARMER_SERVICE] Found farmer row: ${data['id']} (user_id: ${data['user_id']})');
       return Farmer.fromJson(data);
     } catch (e) {
+      print('[FARMER_SERVICE] Error fetching profile: $e');
       throw Exception('Failed to fetch profile: $e');
     }
   }
@@ -36,7 +45,12 @@ class FarmerService {
           .from('farmers')
           .select()
           .eq('id', farmerId)
-          .single();
+          .maybeSingle();
+
+      if (data == null) {
+        throw Exception('Farmer not found for id: $farmerId');
+      }
+
       return Farmer.fromJson(data);
     } catch (e) {
       throw Exception('Failed to fetch farmer: $e');
@@ -78,9 +92,8 @@ class FarmerService {
   Future<String> uploadProfileImage(String authUid, File imageFile) async {
     try {
       final ext = p.extension(imageFile.path).replaceFirst('.', '');
-      final compressFormat = ext.toLowerCase() == 'png'
-          ? CompressFormat.png
-          : CompressFormat.jpeg;
+      final compressFormat =
+          ext.toLowerCase() == 'png' ? CompressFormat.png : CompressFormat.jpeg;
 
       final compressedBytes = await FlutterImageCompress.compressWithFile(
         imageFile.absolute.path,
@@ -95,17 +108,13 @@ class FarmerService {
       final fileName = 'profile_$authUid.${ext.isEmpty ? 'jpg' : ext}';
       final storagePath = 'profiles/$fileName';
 
-      await _supabase.storage
-          .from('profile-images')
-          .uploadBinary(
+      await _supabase.storage.from('profile-images').uploadBinary(
             storagePath,
             compressedBytes,
             fileOptions: const FileOptions(upsert: true),
           );
 
-      return _supabase.storage
-          .from('profile-images')
-          .getPublicUrl(storagePath);
+      return _supabase.storage.from('profile-images').getPublicUrl(storagePath);
     } catch (e) {
       throw Exception('Image upload failed: $e');
     }

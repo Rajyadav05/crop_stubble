@@ -23,7 +23,6 @@ class EditFieldDialog extends StatefulWidget {
 class _EditFieldDialogState extends State<EditFieldDialog> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
-  late final TextEditingController _cropTypeController;
 
   bool _isSaving = false;
 
@@ -31,13 +30,11 @@ class _EditFieldDialogState extends State<EditFieldDialog> {
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.field.fieldName);
-    _cropTypeController = TextEditingController(text: widget.field.cropType ?? '');
   }
 
   @override
   void dispose() {
     _nameController.dispose();
-    _cropTypeController.dispose();
     super.dispose();
   }
 
@@ -51,9 +48,7 @@ class _EditFieldDialogState extends State<EditFieldDialog> {
     final success = await fieldsNotifier.updateField(
       widget.field.id,
       _nameController.text.trim(),
-      _cropTypeController.text.trim().isNotEmpty
-          ? _cropTypeController.text.trim()
-          : null,
+      null, // Crop type is no longer updated here
     );
 
     if (!mounted) return;
@@ -140,28 +135,6 @@ class _EditFieldDialogState extends State<EditFieldDialog> {
                   }
                   return null;
                 },
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _cropTypeController,
-                enabled: !_isSaving,
-                style: const TextStyle(color: Colors.white),
-                textCapitalization: TextCapitalization.words,
-                decoration: InputDecoration(
-                  labelText: 'Crop Type (Optional)',
-                  labelStyle: const TextStyle(color: Colors.white70),
-                  prefixIcon: const Icon(Icons.eco_rounded, color: Colors.white54),
-                  filled: true,
-                  fillColor: Colors.white.withValues(alpha: 0.05),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFF69F0AE)),
-                  ),
-                ),
               ),
               const SizedBox(height: 32),
               Row(

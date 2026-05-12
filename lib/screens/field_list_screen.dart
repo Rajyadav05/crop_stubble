@@ -5,10 +5,9 @@ import 'package:provider/provider.dart' as legacy;
 import 'package:go_router/go_router.dart';
 
 import '../models/field_model.dart';
-import '../providers/auth_provider.dart';
-import '../providers/farmer_profile_provider.dart';
 import '../providers/fields_notifier.dart';
-
+import '../providers/farmer_profile_provider.dart';
+import '../providers/auth_provider.dart';
 import '../widgets/edit_field_dialog.dart';
 import '../widgets/filter_bottom_sheet.dart';
 import 'map_screen.dart';
@@ -26,9 +25,15 @@ class _FieldListScreenState extends ConsumerState<FieldListScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final user = ref.read(currentUserProvider);
-      if (user != null) {
-        context.read<FieldsNotifier>().fetchFields(user['id'] as String);
+      print('[FIELD_LIST_SCREEN] session user exists: ${user != null}');
+      if (user == null) return;
+      final farmerId = user['id'] as String?;
+      if (farmerId == null || farmerId.isEmpty) {
+        print('[FIELD_LIST_SCREEN] Invalid farmer id in session: $user');
+        return;
       }
+      print('[FIELD_LIST_SCREEN] Resolved farmer.id from session: $farmerId');
+      context.read<FieldsNotifier>().fetchFields(farmerId);
     });
   }
 
@@ -45,10 +50,12 @@ class _FieldListScreenState extends ConsumerState<FieldListScreen> {
               decoration: InputDecoration(
                 hintText: 'Search fields...',
                 hintStyle: const TextStyle(color: Colors.white54),
-                prefixIcon: const Icon(Icons.search_rounded, color: Colors.white54),
+                prefixIcon:
+                    const Icon(Icons.search_rounded, color: Colors.white54),
                 suffixIcon: notifier.searchQuery.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(Icons.clear_rounded, color: Colors.white54),
+                        icon: const Icon(Icons.clear_rounded,
+                            color: Colors.white54),
                         onPressed: () {
                           notifier.setSearchQuery('');
                           FocusScope.of(context).unfocus();
@@ -57,7 +64,8 @@ class _FieldListScreenState extends ConsumerState<FieldListScreen> {
                     : null,
                 filled: true,
                 fillColor: Colors.white.withValues(alpha: 0.1),
-                contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
+                contentPadding:
+                    const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(24),
                   borderSide: BorderSide.none,
@@ -69,7 +77,8 @@ class _FieldListScreenState extends ConsumerState<FieldListScreen> {
         actions: [
           legacy.Consumer<FieldsNotifier>(
             builder: (context, notifier, _) {
-              final isFiltered = notifier.cropFilter != null || notifier.sortOrder != 'Newest';
+              final isFiltered =
+                  notifier.cropFilter != null || notifier.sortOrder != 'Newest';
               return Stack(
                 alignment: Alignment.center,
                 children: [
@@ -141,9 +150,10 @@ class _FieldListScreenState extends ConsumerState<FieldListScreen> {
                     ElevatedButton(
                       onPressed: () {
                         final user = ref.read(currentUserProvider);
-                        if (user != null) {
-                          notifier.fetchFields(user['id'] as String);
-                        }
+                        if (user == null) return;
+                        final farmerId = user['id'] as String?;
+                        if (farmerId == null || farmerId.isEmpty) return;
+                        notifier.fetchFields(farmerId);
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF2E7D32),
@@ -196,11 +206,15 @@ class _FieldListScreenState extends ConsumerState<FieldListScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.search_off_rounded, size: 64, color: Colors.white54),
+                  const Icon(Icons.search_off_rounded,
+                      size: 64, color: Colors.white54),
                   const SizedBox(height: 16),
                   const Text(
                     'No results found',
-                    style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
                   const Text(
@@ -213,8 +227,10 @@ class _FieldListScreenState extends ConsumerState<FieldListScreen> {
                       notifier.setSearchQuery('');
                       notifier.setCropFilter(null);
                     },
-                    icon: const Icon(Icons.clear_all_rounded, color: Color(0xFF69F0AE)),
-                    label: const Text('Clear Filters', style: TextStyle(color: Color(0xFF69F0AE))),
+                    icon: const Icon(Icons.clear_all_rounded,
+                        color: Color(0xFF69F0AE)),
+                    label: const Text('Clear Filters',
+                        style: TextStyle(color: Color(0xFF69F0AE))),
                   )
                 ],
               ),
@@ -224,9 +240,10 @@ class _FieldListScreenState extends ConsumerState<FieldListScreen> {
           return RefreshIndicator(
             onRefresh: () async {
               final user = ref.read(currentUserProvider);
-              if (user != null) {
-                await notifier.fetchFields(user['id'] as String);
-              }
+              if (user == null) return;
+              final farmerId = user['id'] as String?;
+              if (farmerId == null || farmerId.isEmpty) return;
+              await notifier.fetchFields(farmerId);
             },
             color: const Color(0xFF00E676),
             child: ListView.separated(
@@ -268,7 +285,8 @@ class _FieldCard extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1a1a2e),
-        title: const Text('Delete Field', style: TextStyle(color: Colors.white)),
+        title:
+            const Text('Delete Field', style: TextStyle(color: Colors.white)),
         content: Text(
           'Are you sure you want to delete "${field.fieldName}"? This action cannot be undone.',
           style: const TextStyle(color: Colors.white70),
@@ -276,7 +294,8 @@ class _FieldCard extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel', style: TextStyle(color: Colors.white54)),
+            child:
+                const Text('Cancel', style: TextStyle(color: Colors.white54)),
           ),
           TextButton(
             onPressed: () {
@@ -289,7 +308,8 @@ class _FieldCard extends StatelessWidget {
                 ),
               );
             },
-            child: const Text('Delete', style: TextStyle(color: Colors.redAccent)),
+            child:
+                const Text('Delete', style: TextStyle(color: Colors.redAccent)),
           ),
         ],
       ),
@@ -335,7 +355,8 @@ class _FieldCard extends StatelessWidget {
                     color: const Color(0xFF00E676).withValues(alpha: 0.3),
                   ),
                 ),
-                child: const Icon(Icons.map_outlined, color: Color(0xFF00E676), size: 32),
+                child: const Icon(Icons.map_outlined,
+                    color: Color(0xFF00E676), size: 32),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -358,7 +379,8 @@ class _FieldCard extends StatelessWidget {
                           ),
                         ),
                         PopupMenuButton<String>(
-                          icon: const Icon(Icons.more_vert_rounded, color: Colors.white70),
+                          icon: const Icon(Icons.more_vert_rounded,
+                              color: Colors.white70),
                           color: const Color(0xFF1a1a2e),
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12)),
@@ -374,9 +396,11 @@ class _FieldCard extends StatelessWidget {
                               value: 'edit',
                               child: Row(
                                 children: [
-                                  Icon(Icons.edit_rounded, color: Colors.white70, size: 20),
+                                  Icon(Icons.edit_rounded,
+                                      color: Colors.white70, size: 20),
                                   SizedBox(width: 12),
-                                  Text('Edit', style: TextStyle(color: Colors.white)),
+                                  Text('Edit',
+                                      style: TextStyle(color: Colors.white)),
                                 ],
                               ),
                             ),
@@ -384,9 +408,12 @@ class _FieldCard extends StatelessWidget {
                               value: 'delete',
                               child: Row(
                                 children: [
-                                  Icon(Icons.delete_outline_rounded, color: Colors.redAccent, size: 20),
+                                  Icon(Icons.delete_outline_rounded,
+                                      color: Colors.redAccent, size: 20),
                                   SizedBox(width: 12),
-                                  Text('Delete', style: TextStyle(color: Colors.redAccent)),
+                                  Text('Delete',
+                                      style:
+                                          TextStyle(color: Colors.redAccent)),
                                 ],
                               ),
                             ),
@@ -430,8 +457,8 @@ class _FieldCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Container(
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: const Color(0xFF2E7D32).withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(8),

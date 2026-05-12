@@ -18,7 +18,8 @@ final farmerServiceProvider = Provider<FarmerService>((ref) {
   return FarmerService(Supabase.instance.client);
 });
 
-final currentUserProvider = StateNotifierProvider<SessionNotifier, Map<String, dynamic>?>((ref) {
+final currentUserProvider =
+    StateNotifierProvider<SessionNotifier, Map<String, dynamic>?>((ref) {
   return SessionNotifier();
 });
 
@@ -39,8 +40,15 @@ class SessionNotifier extends StateNotifier<Map<String, dynamic>?> {
   Future<void> _loadSession() async {
     final prefs = await SharedPreferences.getInstance();
     final sessionJson = prefs.getString(_kUserSessionKey);
+
     if (sessionJson != null) {
       state = jsonDecode(sessionJson) as Map<String, dynamic>;
+      print('[AUTH_PROVIDER] Session restored from SharedPreferences');
+      print('[AUTH_PROVIDER] Farmer ID: ${state?['id']}');
+      print('[AUTH_PROVIDER] Farmer Username: ${state?['username']}');
+    } else {
+      print('[AUTH_PROVIDER] No session found in SharedPreferences');
+      state = null;
     }
   }
 
@@ -49,6 +57,10 @@ class SessionNotifier extends StateNotifier<Map<String, dynamic>?> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kUserSessionKey, jsonEncode(userData));
     state = userData;
+
+    print('[AUTH_PROVIDER] Session saved to SharedPreferences');
+    print('[AUTH_PROVIDER] Farmer ID: ${userData['id']}');
+    print('[AUTH_PROVIDER] Farmer Email: ${userData['email']}');
   }
 
   /// Clear session on logout.
@@ -56,6 +68,8 @@ class SessionNotifier extends StateNotifier<Map<String, dynamic>?> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_kUserSessionKey);
     state = null;
+
+    print('[AUTH_PROVIDER] Session cleared');
   }
 
   bool get isLoggedIn => state != null;

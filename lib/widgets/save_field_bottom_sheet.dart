@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:provider/provider.dart' as legacy;
-
 import '../models/field_model.dart';
-import '../providers/auth_provider.dart';
 import '../providers/fields_notifier.dart';
 import '../providers/tracking_notifier.dart';
+import '../providers/auth_provider.dart';
 import '../utils/app_constants.dart';
 
 class SaveFieldBottomSheet extends ConsumerStatefulWidget {
@@ -21,14 +20,13 @@ class SaveFieldBottomSheet extends ConsumerStatefulWidget {
   }
 
   @override
-  ConsumerState<SaveFieldBottomSheet> createState() => _SaveFieldBottomSheetState();
+  ConsumerState<SaveFieldBottomSheet> createState() =>
+      _SaveFieldBottomSheetState();
 }
 
 class _SaveFieldBottomSheetState extends ConsumerState<SaveFieldBottomSheet> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
-  String? _selectedCrop;
-
   bool _isSaving = false;
 
   @override
@@ -43,34 +41,43 @@ class _SaveFieldBottomSheetState extends ConsumerState<SaveFieldBottomSheet> {
     setState(() => _isSaving = true);
 
     // Using legacy provider for Phase 1 components
-    final tracking = legacy.Provider.of<TrackingNotifier>(context, listen: false);
-    final fieldsNotifier = legacy.Provider.of<FieldsNotifier>(context, listen: false);
-    
-    // Using Riverpod for current user session
-    final user = ref.read(currentUserProvider);
+    final tracking =
+        legacy.Provider.of<TrackingNotifier>(context, listen: false);
+    final fieldsNotifier =
+        legacy.Provider.of<FieldsNotifier>(context, listen: false);
 
-    if (tracking.fieldPoints.isEmpty || tracking.fieldArea == null || user == null || user['id'] == null) {
+    // Resolve farmer ID from existing app session (currentUserProvider)
+    String? resolvedFarmerId;
+    final sessionUser = ref.read(currentUserProvider);
+    print('[SAVE_FIELD] session user exists: ${sessionUser != null}');
+    if (sessionUser != null) {
+      resolvedFarmerId = sessionUser['id'] as String?;
+      print('[SAVE_FIELD] Resolved farmer id from session: $resolvedFarmerId');
+    }
+
+    if (tracking.fieldPoints.isEmpty ||
+        tracking.fieldArea == null ||
+        resolvedFarmerId == null) {
       setState(() => _isSaving = false);
       String errorMsg = 'An error occurred.';
-      if (user == null || user['id'] == null) {
-        errorMsg = 'User session invalid. Please log out and log in again.';
+      if (resolvedFarmerId == null) {
+        errorMsg =
+            'User session invalid or farmer profile missing. Please log out and log in again.';
       } else if (tracking.fieldPoints.isEmpty) {
         errorMsg = 'No field points recorded.';
       } else if (tracking.fieldArea == null) {
         errorMsg = 'Field area not calculated.';
       }
-      
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(errorMsg))
-      );
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(errorMsg)));
       return;
     }
 
     final newField = FieldModel(
       id: '', // Will be assigned by Supabase
-      farmerId: user['id'] as String,
+      farmerId: resolvedFarmerId,
       fieldName: _nameController.text.trim(),
-      cropType: _selectedCrop,
       areaSqMeters: tracking.fieldArea!.squareMeters,
       areaAcres: tracking.fieldArea!.acres,
       areaHectares: tracking.fieldArea!.hectares,
@@ -93,7 +100,7 @@ class _SaveFieldBottomSheetState extends ConsumerState<SaveFieldBottomSheet> {
           behavior: SnackBarBehavior.floating,
         ),
       );
-      Navigator.of(context).pop(); 
+      Navigator.of(context).pop();
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -177,32 +184,6 @@ class _SaveFieldBottomSheetState extends ConsumerState<SaveFieldBottomSheet> {
               },
             ),
             const SizedBox(height: 16),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.05),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: DropdownButtonHideUnderline(
-                child: DropdownButtonFormField<String>(
-                  value: _selectedCrop,
-                  decoration: const InputDecoration(
-                    labelText: 'Crop Type (Required)',
-                    labelStyle: TextStyle(color: Colors.white70),
-                    prefixIcon: Icon(Icons.eco_rounded, color: Colors.white54),
-                    border: InputBorder.none,
-                  ),
-                  dropdownColor: const Color(0xFF1a1a2e),
-                  items: AppConstants.biomassRates.keys.map((c) => DropdownMenuItem(
-                    value: c,
-                    child: Text(c, style: const TextStyle(color: Colors.white)),
-                  )).toList(),
-                  onChanged: (c) => setState(() => _selectedCrop = c),
-                  validator: (value) => value == null ? 'Please select a crop' : null,
-                ),
-              ),
-            ),
             const SizedBox(height: 32),
             SizedBox(
               height: 54,

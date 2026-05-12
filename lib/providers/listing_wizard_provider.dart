@@ -2,19 +2,20 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/field_model.dart';
 import '../models/listing_model.dart';
-import 'auth_provider.dart';
 import 'listing_provider.dart';
+import '../providers/auth_provider.dart';
 
 class ListingWizardState {
   final int currentStep;
   final FieldModel? selectedField;
+  final String cropType;
   final String biomassType;
   final double moistureLevel;
   final double residueQuantity;
   final DateTime? harvestDate;
-  
+
   final List<File> images;
-  
+
   final double expectedPrice;
   final DateTime? pickupDate;
   final bool storageAvailability;
@@ -26,6 +27,7 @@ class ListingWizardState {
   ListingWizardState({
     this.currentStep = 0,
     this.selectedField,
+    this.cropType = '',
     this.biomassType = '',
     this.moistureLevel = 0.0,
     this.residueQuantity = 0.0,
@@ -42,6 +44,7 @@ class ListingWizardState {
   ListingWizardState copyWith({
     int? currentStep,
     FieldModel? selectedField,
+    String? cropType,
     String? biomassType,
     double? moistureLevel,
     double? residueQuantity,
@@ -57,6 +60,7 @@ class ListingWizardState {
     return ListingWizardState(
       currentStep: currentStep ?? this.currentStep,
       selectedField: selectedField ?? this.selectedField,
+      cropType: cropType ?? this.cropType,
       biomassType: biomassType ?? this.biomassType,
       moistureLevel: moistureLevel ?? this.moistureLevel,
       residueQuantity: residueQuantity ?? this.residueQuantity,
@@ -83,6 +87,7 @@ class ListingWizardNotifier extends StateNotifier<ListingWizardState> {
 
   void updateCropDetails({
     FieldModel? field,
+    String? cropType,
     String? biomassType,
     double? moistureLevel,
     double? residueQuantity,
@@ -90,6 +95,7 @@ class ListingWizardNotifier extends StateNotifier<ListingWizardState> {
   }) {
     state = state.copyWith(
       selectedField: field ?? state.selectedField,
+      cropType: cropType ?? state.cropType,
       biomassType: biomassType ?? state.biomassType,
       moistureLevel: moistureLevel ?? state.moistureLevel,
       residueQuantity: residueQuantity ?? state.residueQuantity,
@@ -124,18 +130,22 @@ class ListingWizardNotifier extends StateNotifier<ListingWizardState> {
 
   Future<bool> submitListing() async {
     state = state.copyWith(isSubmitting: true, error: null);
-    
+
     try {
+      // Use existing app session (currentUserProvider) to get farmer id
       final user = _ref.read(currentUserProvider);
-      final farmerId = user?['id'] as String? ?? '';
-      if (farmerId.isEmpty) throw Exception('User not logged in');
+      print('[LISTING_WIZARD] session user exists: ${user != null}');
+      if (user == null) throw Exception('User not logged in');
+      final farmerId = user['id'] as String? ?? '';
+      if (farmerId.isEmpty) throw Exception('Farmer id missing in session');
+      print('[LISTING_WIZARD] Resolved farmer.id from session: $farmerId');
       if (state.selectedField == null) throw Exception('No field selected');
-      
+
       final listing = ListingModel(
         id: '',
         farmerId: farmerId,
         fieldId: state.selectedField!.id,
-        cropType: state.selectedField!.cropType ?? 'Unknown',
+        cropType: state.cropType.isNotEmpty ? state.cropType : 'Unknown',
         biomassType: state.biomassType,
         residueQuantity: state.residueQuantity,
         moistureLevel: state.moistureLevel,
@@ -150,16 +160,19 @@ class ListingWizardNotifier extends StateNotifier<ListingWizardState> {
         updatedAt: DateTime.now(),
       );
 
-      final success = await _ref.read(listingNotifierProvider.notifier).createListingWithImages(
-        listing: listing,
-        images: state.images,
-      );
+      final success = await _ref
+          .read(listingNotifierProvider.notifier)
+          .createListingWithImages(
+            listing: listing,
+            images: state.images,
+          );
 
       if (success) {
         state = state.copyWith(isSubmitting: false);
         return true;
       } else {
-        final errorMsg = _ref.read(listingNotifierProvider).error?.toString() ?? 'Failed to submit listing';
+        final errorMsg = _ref.read(listingNotifierProvider).error?.toString() ??
+            'Failed to submit listing';
         state = state.copyWith(isSubmitting: false, error: errorMsg);
         return false;
       }
@@ -174,6 +187,7 @@ class ListingWizardNotifier extends StateNotifier<ListingWizardState> {
   }
 }
 
-final listingWizardProvider = StateNotifierProvider.autoDispose<ListingWizardNotifier, ListingWizardState>((ref) {
+final listingWizardProvider = StateNotifierProvider.autoDispose<
+    ListingWizardNotifier, ListingWizardState>((ref) {
   return ListingWizardNotifier(ref);
 });

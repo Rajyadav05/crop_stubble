@@ -33,12 +33,16 @@ class AuthService {
       final String hashed = BCrypt.hashpw(password, BCrypt.gensalt());
 
       // 3. Insert
-      final data = await _supabase.from('farmers').insert({
-        'full_name': fullName,
-        'username': username,
-        'email': email,
-        'password_hash': hashed,
-      }).select().single();
+      final data = await _supabase
+          .from('farmers')
+          .insert({
+            'full_name': fullName,
+            'username': username,
+            'email': email,
+            'password_hash': hashed,
+          })
+          .select()
+          .single();
 
       return data;
     } catch (e) {
@@ -54,6 +58,8 @@ class AuthService {
     required String password,
   }) async {
     try {
+      print('[AUTH_SERVICE] Attempting login for: $usernameOrEmail');
+
       // 1. Fetch user (check username OR email)
       final data = await _supabase
           .from('farmers')
@@ -62,17 +68,24 @@ class AuthService {
           .maybeSingle();
 
       if (data == null) {
+        print('[AUTH_SERVICE] ERROR: User not found in farmers table');
         throw Exception('User not found.');
       }
+
+      print(
+          '[AUTH_SERVICE] User found: ID=${data['id']}, Username=${data['username']}');
 
       // 2. Verify hash
       final String hashed = data['password_hash'];
       if (!BCrypt.checkpw(password, hashed)) {
+        print('[AUTH_SERVICE] ERROR: Password verification failed');
         throw Exception('Invalid password.');
       }
 
+      print('[AUTH_SERVICE] Login successful - Farmer ID: ${data['id']}');
       return data;
     } catch (e) {
+      print('[AUTH_SERVICE] Login error: $e');
       rethrow;
     }
   }
