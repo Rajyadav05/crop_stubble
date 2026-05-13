@@ -85,6 +85,26 @@ class ListingWizardNotifier extends StateNotifier<ListingWizardState> {
     state = state.copyWith(currentStep: step, error: null);
   }
 
+  double _calculateQuantity(FieldModel? field, String cropType) {
+    if (field == null) return 0.0;
+    
+    // Default multiplier
+    double multiplier = 2.0;
+    
+    final lowerCrop = cropType.toLowerCase();
+    if (lowerCrop.contains('wheat')) {
+      multiplier = 2.5;
+    } else if (lowerCrop.contains('rice') || lowerCrop.contains('paddy')) {
+      multiplier = 3.0;
+    } else if (lowerCrop.contains('sugarcane')) {
+      multiplier = 10.0;
+    } else if (lowerCrop.contains('cotton')) {
+      multiplier = 1.5;
+    }
+    
+    return field.areaAcres * multiplier;
+  }
+
   void updateCropDetails({
     FieldModel? field,
     String? cropType,
@@ -93,12 +113,20 @@ class ListingWizardNotifier extends StateNotifier<ListingWizardState> {
     double? residueQuantity,
     DateTime? harvestDate,
   }) {
+    final newField = field ?? state.selectedField;
+    final newCropType = cropType ?? state.cropType;
+    
+    // Auto-calculate quantity if field or crop type changes
+    final calculatedQuantity = (field != null || cropType != null) 
+        ? _calculateQuantity(newField, newCropType) 
+        : (residueQuantity ?? state.residueQuantity);
+
     state = state.copyWith(
-      selectedField: field ?? state.selectedField,
-      cropType: cropType ?? state.cropType,
+      selectedField: newField,
+      cropType: newCropType,
       biomassType: biomassType ?? state.biomassType,
       moistureLevel: moistureLevel ?? state.moistureLevel,
-      residueQuantity: residueQuantity ?? state.residueQuantity,
+      residueQuantity: calculatedQuantity,
       harvestDate: harvestDate ?? state.harvestDate,
       error: null,
     );

@@ -68,6 +68,13 @@ class SessionNotifier extends StateNotifier<Map<String, dynamic>?> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_kUserSessionKey);
     state = null;
+    
+    // Also sign out from Supabase to completely clear the auth session
+    try {
+      await Supabase.instance.client.auth.signOut();
+    } catch (e) {
+      print('[AUTH_PROVIDER] Error signing out from Supabase: $e');
+    }
 
     print('[AUTH_PROVIDER] Session cleared');
   }

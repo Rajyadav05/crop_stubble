@@ -27,29 +27,31 @@ class FieldRepository {
           .order('created_at', ascending: false);
 
       // Debug Log: Query response
-      if (response is List) {
+      print('[FIELD_REPOSITORY] Query returned ${response.length} rows');
+
+      if (response.isEmpty) {
         print(
-            '[FIELD_REPOSITORY] Query returned ${response.length} rows');
-
-        if (response.isEmpty) {
-          print(
-              '[FIELD_REPOSITORY] ⚠️ WARNING: No fields found for ID: $farmerId');
-          print('[FIELD_REPOSITORY] This could mean:');
-          print('[FIELD_REPOSITORY]   1. Farmer has no fields created yet');
-          print(
-              '[FIELD_REPOSITORY]   2. Farmer ID is incorrect or not linked to any fields');
-          print('[FIELD_REPOSITORY]   3. Database relationship is broken');
-        }
-
-        return response.map((row) {
-          if (row is Map<String, dynamic>) {
-            return FieldModel.fromJson(row);
-          }
-          return null;
-        }).where((e) => e != null).cast<FieldModel>().toList();
+            '[FIELD_REPOSITORY] ⚠️ WARNING: No fields found for ID: $farmerId');
+        print('[FIELD_REPOSITORY] This could mean:');
+        print('[FIELD_REPOSITORY]   1. Farmer has no fields created yet');
+        print(
+            '[FIELD_REPOSITORY]   2. Farmer ID is incorrect or not linked to any fields');
+        print('[FIELD_REPOSITORY]   3. Database relationship is broken');
       }
 
-      print('[FIELD_REPOSITORY] ⚠️ WARNING: Unexpected response type: ${response.runtimeType}');
+      return response
+          .map((row) {
+            if (row is Map<String, dynamic>) {
+              return FieldModel.fromJson(row);
+            }
+            return null;
+          })
+          .where((e) => e != null)
+          .cast<FieldModel>()
+          .toList();
+
+      print(
+          '[FIELD_REPOSITORY] ⚠️ WARNING: Unexpected response type: ${response.runtimeType}');
       return [];
     } on PostgrestException catch (e) {
       print('[FIELD_REPOSITORY] PostgreSQL Error: ${e.message}');

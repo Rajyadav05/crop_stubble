@@ -16,12 +16,13 @@ class MainLayoutScreen extends StatefulWidget {
 class _MainLayoutScreenState extends State<MainLayoutScreen> {
   int _currentIndex = 0;
 
-  final List<Widget> _pages = [
-    const DashboardScreen(),
-    const MyListingsScreen(),
-    const LogisticsDashboardScreen(),
-    const EarningsDashboardScreen(),
-    const ProfileScreen(),
+  // Pages are created once and reused to prevent unnecessary rebuilds
+  final List<Widget> _pages = const [
+    DashboardScreen(),
+    MyListingsScreen(),
+    LogisticsDashboardScreen(),
+    EarningsDashboardScreen(),
+    ProfileScreen(),
   ];
 
   @override

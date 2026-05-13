@@ -13,12 +13,16 @@ import '../services/area_calculator.dart';
 ///
 /// Phase 2: startTracking / stopTracking / position stream / 3 m filter.
 /// Phase 3: finishMapping → validates points, calculates polygon area.
+///
+/// PERFORMANCE OPTIMIZATION:
+/// - currentLocationNotifier is separate to avoid rebuilding UI on every GPS update
+/// - Only main state changes (points added, status changed) trigger notifyListeners()
+/// - Components that need live location updates should listen to currentLocationNotifier separately
 class TrackingNotifier extends ChangeNotifier {
   // ── Private state ──────────────────────────────────────────────────────────
 
   TrackingStatus _status = TrackingStatus.idle;
   TrackingSession _session = const TrackingSession(points: []);
-  LocationModel? _currentLocation;
   FieldArea? _fieldArea;
   String? _errorMessage;
   StreamSubscription<Position>? _positionSub;
@@ -32,11 +36,16 @@ class TrackingNotifier extends ChangeNotifier {
   // Accumulated accuracy readings for session average
   final List<double> _accuracyReadings = [];
 
+  /// Separate notifier for current location to avoid cascading rebuilds
+  /// from every GPS update. Components that need live location should listen
+  /// to this directly instead of watching the main TrackingNotifier.
+  final currentLocationNotifier = ValueNotifier<LocationModel?>(null);
+
   // ── Public getters ─────────────────────────────────────────────────────────
 
   TrackingStatus get status => _status;
   TrackingSession get session => _session;
-  LocationModel? get currentLocation => _currentLocation;
+  LocationModel? get currentLocation => currentLocationNotifier.value;
   FieldArea? get fieldArea => _fieldArea;
   List<LatLng> get fieldPoints => _session.points;
   int get pointCount => _session.points.length;
@@ -55,7 +64,7 @@ class TrackingNotifier extends ChangeNotifier {
 
   /// True when horizontal GPS accuracy is worse than 20 m.
   bool get isLowAccuracy {
-    final acc = _currentLocation?.accuracy;
+    final acc = currentLocation?.accuracy;
     return acc != null && acc > 20.0;
   }
 
@@ -71,7 +80,7 @@ class TrackingNotifier extends ChangeNotifier {
     _errorMessage = null;
     _accuracyReadings.clear();
     _status = TrackingStatus.tracking;
-    notifyListeners();
+    notifyListeners(); // Notify once at start
 
     if (mode == MappingMode.gps) {
       const settings = LocationSettings(
@@ -80,22 +89,25 @@ class TrackingNotifier extends ChangeNotifier {
       );
 
       _positionSub = Geolocator.getPositionStream(locationSettings: settings)
-          .listen(_onPositionUpdate, onError: _onStreamError, cancelOnError: false);
+          .listen(_onPositionUpdate,
+              onError: _onStreamError, cancelOnError: false);
     }
   }
 
   // ── Manual Drawing Actions ──────────────────────────────────────────────────
 
   void addManualPoint(LatLng point) {
-    if (_status != TrackingStatus.tracking || _mappingMode != MappingMode.manual) return;
-    
+    if (_status != TrackingStatus.tracking ||
+        _mappingMode != MappingMode.manual) return;
+
     final pts = List<LatLng>.from(_session.points)..add(point);
     _session = _session.copyWith(points: pts);
     notifyListeners();
   }
 
   void removeLastPoint() {
-    if (_status != TrackingStatus.tracking || _mappingMode != MappingMode.manual) return;
+    if (_status != TrackingStatus.tracking ||
+        _mappingMode != MappingMode.manual) return;
     if (_session.points.isEmpty) return;
 
     final pts = List<LatLng>.from(_session.points)..removeLast();
@@ -104,8 +116,9 @@ class TrackingNotifier extends ChangeNotifier {
   }
 
   void clearPoints() {
-    if (_status != TrackingStatus.tracking || _mappingMode != MappingMode.manual) return;
-    
+    if (_status != TrackingStatus.tracking ||
+        _mappingMode != MappingMode.manual) return;
+
     _session = _session.copyWith(points: []);
     notifyListeners();
   }
@@ -179,7 +192,7 @@ class TrackingNotifier extends ChangeNotifier {
     _fieldArea = null;
     _status = TrackingStatus.idle;
     _errorMessage = null;
-    _currentLocation = null;
+    currentLocationNotifier.value = null;
     _accuracyReadings.clear();
     _isSaved = false;
     _isSaving = false;
@@ -191,8 +204,8 @@ class TrackingNotifier extends ChangeNotifier {
   void _onPositionUpdate(Position pos) {
     final newLatLng = LatLng(pos.latitude, pos.longitude);
 
-    // Always update live location for moving marker & info display.
-    _currentLocation = LocationModel(
+    // Update current location notifier for UI display (doesn't trigger notifier rebuild)
+    currentLocationNotifier.value = LocationModel(
       latitude: pos.latitude,
       longitude: pos.longitude,
       accuracy: pos.accuracy,
@@ -207,15 +220,18 @@ class TrackingNotifier extends ChangeNotifier {
     final pts = List<LatLng>.from(_session.points);
     if (pts.isNotEmpty) {
       final dist = Geolocator.distanceBetween(
-        pts.last.latitude, pts.last.longitude,
-        newLatLng.latitude, newLatLng.longitude,
+        pts.last.latitude,
+        pts.last.longitude,
+        newLatLng.latitude,
+        newLatLng.longitude,
       );
       if (dist < 3.0) {
-        notifyListeners(); // update display only
+        // Don't notify - location update is sufficient via currentLocationNotifier
         return;
       }
     }
 
+    // Only notify when a new point is actually added to the session
     pts.add(newLatLng);
     _session = _session.copyWith(points: pts);
     notifyListeners();
@@ -233,6 +249,7 @@ class TrackingNotifier extends ChangeNotifier {
   @override
   void dispose() {
     _positionSub?.cancel();
+    currentLocationNotifier.dispose();
     super.dispose();
   }
 }

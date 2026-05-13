@@ -243,11 +243,12 @@ class _DashboardLoadingState extends State<_DashboardLoading> with SingleTickerP
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 20.0),
                         child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            _buildShimmerBox(width: 80, height: 80),
-                            _buildShimmerBox(width: 80, height: 80),
-                            _buildShimmerBox(width: 80, height: 80),
+                            Expanded(child: _buildShimmerBox(width: double.infinity, height: 80)),
+                            const SizedBox(width: 12),
+                            Expanded(child: _buildShimmerBox(width: double.infinity, height: 80)),
+                            const SizedBox(width: 12),
+                            Expanded(child: _buildShimmerBox(width: double.infinity, height: 80)),
                           ],
                         ),
                       ),

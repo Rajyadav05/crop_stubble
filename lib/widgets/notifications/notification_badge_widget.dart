@@ -8,8 +8,8 @@ class NotificationBadgeWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Activate realtime listener
-    ref.watch(notificationRealtimeProvider);
+    // Only watch the unread count provider, not the realtime provider
+    // The realtime provider shouldn't cause cascading rebuilds here
     final countAsync = ref.watch(unreadNotificationCountProvider);
 
     return IconButton(
@@ -26,14 +26,18 @@ class NotificationBadgeWidget extends ConsumerWidget {
                 top: -4,
                 child: Container(
                   padding: const EdgeInsets.all(4),
-                  constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                  constraints:
+                      const BoxConstraints(minWidth: 18, minHeight: 18),
                   decoration: const BoxDecoration(
                     color: Colors.redAccent,
                     shape: BoxShape.circle,
                   ),
                   child: Text(
                     count > 99 ? '99+' : count.toString(),
-                    style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold),
                     textAlign: TextAlign.center,
                   ),
                 ),

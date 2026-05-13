@@ -7,13 +7,15 @@ import 'auth_provider.dart';
 
 // ── Repository ───────────────────────────────────────────────────────────────
 
-final notificationsRepositoryProvider = Provider<NotificationsRepository>((ref) {
+final notificationsRepositoryProvider =
+    Provider<NotificationsRepository>((ref) {
   return NotificationsRepository(Supabase.instance.client);
 });
 
 // ── Notifications List ───────────────────────────────────────────────────────
 
-final notificationsProvider = FutureProvider<List<NotificationModel>>((ref) async {
+final notificationsProvider =
+    FutureProvider<List<NotificationModel>>((ref) async {
   final user = ref.watch(currentUserProvider);
   if (user == null) return [];
 
@@ -32,6 +34,9 @@ final unreadNotificationCountProvider = FutureProvider<int>((ref) async {
 });
 
 // ── Realtime Stream ──────────────────────────────────────────────────────────
+// Note: This provider only emits real-time events without invalidating other
+// providers to prevent cascading rebuilds. Invalidation happens only in response
+// to user actions (mark as read, delete) through the ActionNotifier.
 
 final notificationRealtimeProvider = StreamProvider<NotificationModel>((ref) {
   final user = ref.watch(currentUserProvider);
@@ -46,9 +51,8 @@ final notificationRealtimeProvider = StreamProvider<NotificationModel>((ref) {
       try {
         final notification = NotificationModel.fromJson(payload);
         controller.add(notification);
-        // Invalidate cached lists so they refresh
-        ref.invalidate(notificationsProvider);
-        ref.invalidate(unreadNotificationCountProvider);
+        // Don't invalidate here to prevent cascading rebuilds!
+        // Invalidation only happens when user takes explicit action
       } catch (_) {}
     },
   );
@@ -69,11 +73,13 @@ class NotificationActionState {
   NotificationActionState({this.isLoading = false, this.error});
 }
 
-class NotificationActionNotifier extends StateNotifier<NotificationActionState> {
+class NotificationActionNotifier
+    extends StateNotifier<NotificationActionState> {
   final NotificationsRepository _repository;
   final Ref _ref;
 
-  NotificationActionNotifier(this._repository, this._ref) : super(NotificationActionState());
+  NotificationActionNotifier(this._repository, this._ref)
+      : super(NotificationActionState());
 
   Future<void> markRead(String notificationId) async {
     try {
@@ -106,7 +112,9 @@ class NotificationActionNotifier extends StateNotifier<NotificationActionState> 
   }
 }
 
-final notificationActionProvider = StateNotifierProvider<NotificationActionNotifier, NotificationActionState>((ref) {
+final notificationActionProvider =
+    StateNotifierProvider<NotificationActionNotifier, NotificationActionState>(
+        (ref) {
   final repo = ref.watch(notificationsRepositoryProvider);
   return NotificationActionNotifier(repo, ref);
 });

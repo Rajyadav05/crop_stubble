@@ -126,19 +126,10 @@ class _Step1CropDetails extends ConsumerStatefulWidget {
 }
 
 class _Step1CropDetailsState extends ConsumerState<_Step1CropDetails> {
-  final _biomassController = TextEditingController();
-  final _moistureController = TextEditingController();
-
   @override
   void initState() {
     super.initState();
-    final state = ref.read(listingWizardProvider);
-    if (state.biomassType.isNotEmpty) {
-      _biomassController.text = state.biomassType;
-    }
-    if (state.moistureLevel > 0) {
-      _moistureController.text = state.moistureLevel.toString();
-    }
+    // Fields removed
   }
 
   @override
@@ -262,23 +253,6 @@ class _Step1CropDetailsState extends ConsumerState<_Step1CropDetails> {
             itemBuilder: (c) => c,
           ),
           const SizedBox(height: 20),
-          _buildTextField(
-            controller: _biomassController,
-            label: 'Biomass Type (e.g. Wheat Straw, Paddy Stubble)',
-            onChanged: (v) => ref
-                .read(listingWizardProvider.notifier)
-                .updateCropDetails(biomassType: v),
-          ),
-          const SizedBox(height: 20),
-          _buildTextField(
-            controller: _moistureController,
-            label: 'Estimated Moisture Level (%)',
-            keyboardType: TextInputType.number,
-            onChanged: (v) => ref
-                .read(listingWizardProvider.notifier)
-                .updateCropDetails(moistureLevel: double.tryParse(v) ?? 0.0),
-          ),
-          const SizedBox(height: 20),
           _buildDatePicker(
             label: 'Harvest Date',
             value: state.harvestDate,
@@ -299,7 +273,7 @@ class _Step1CropDetailsState extends ConsumerState<_Step1CropDetails> {
           const SizedBox(height: 40),
           ElevatedButton(
             onPressed:
-                state.selectedField != null && state.cropType.isNotEmpty && state.biomassType.isNotEmpty
+                state.selectedField != null && state.cropType.isNotEmpty
                     ? widget.onNext
                     : null,
             style: _primaryButtonStyle(),
@@ -323,17 +297,6 @@ class _Step2ImagesQuantity extends ConsumerStatefulWidget {
 }
 
 class _Step2ImagesQuantityState extends ConsumerState<_Step2ImagesQuantity> {
-  final _quantityController = TextEditingController();
-
-  @override
-  void initState() {
-    super.initState();
-    final state = ref.read(listingWizardProvider);
-    if (state.residueQuantity > 0) {
-      _quantityController.text = state.residueQuantity.toString();
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(listingWizardProvider);
@@ -352,13 +315,40 @@ class _Step2ImagesQuantityState extends ConsumerState<_Step2ImagesQuantity> {
           const Text('Upload clear photos of the bundled or loose residue.',
               style: TextStyle(color: Colors.white54, fontSize: 14)),
           const SizedBox(height: 32),
-          _buildTextField(
-            controller: _quantityController,
-            label: 'Available Quantity (Tonnes)',
-            keyboardType: TextInputType.number,
-            onChanged: (v) => ref
-                .read(listingWizardProvider.notifier)
-                .updateCropDetails(residueQuantity: double.tryParse(v) ?? 0.0),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: const Color(0xFF00E676).withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                  color: const Color(0xFF00E676).withValues(alpha: 0.3)),
+            ),
+            child: Column(
+              children: [
+                const Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.monitor_weight_outlined,
+                        color: Color(0xFF00E676), size: 20),
+                    SizedBox(width: 8),
+                    Text('Estimated Residue Quantity',
+                        style: TextStyle(
+                            color: Color(0xFF00E676),
+                            fontWeight: FontWeight.bold)),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text('~ ${state.residueQuantity.toStringAsFixed(1)} Tonnes',
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 32,
+                        fontWeight: FontWeight.bold)),
+                const SizedBox(height: 4),
+                const Text('(Auto-calculated based on field area)',
+                    style: TextStyle(color: Colors.white54, fontSize: 12),
+                    textAlign: TextAlign.center),
+              ],
+            ),
           ),
           const SizedBox(height: 32),
           const Text('Upload Images',
@@ -566,8 +556,8 @@ class _Step4Review extends ConsumerWidget {
               children: [
                 _buildSummaryRow(
                     'Field', state.selectedField?.fieldName ?? 'Unknown'),
-                _buildSummaryRow('Biomass', state.biomassType),
-                _buildSummaryRow('Quantity', '${state.residueQuantity} Tonnes'),
+                _buildSummaryRow('Crop Type', state.cropType),
+                _buildSummaryRow('Est. Quantity', '~ ${state.residueQuantity.toStringAsFixed(1)} Tonnes'),
                 _buildSummaryRow('Expected Price',
                     '₹${state.expectedPrice.toStringAsFixed(0)}',
                     isHighlight: true),

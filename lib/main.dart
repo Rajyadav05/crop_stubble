@@ -22,6 +22,29 @@ Future<void> main() async {
   // Load .env file
   await dotenv.load(fileName: ".env");
 
+  // Validate Supabase environment variables
+  final supabaseUrl = dotenv.env['SUPABASE_URL'];
+  final supabaseAnonKey = dotenv.env['SUPABASE_ANON_KEY'];
+
+  if (supabaseUrl == null || supabaseUrl.isEmpty) {
+    throw Exception(
+      'Missing or empty SUPABASE_URL environment variable. '
+      'Please ensure .env file contains: SUPABASE_URL="https://..."',
+    );
+  }
+
+  if (supabaseAnonKey == null || supabaseAnonKey.isEmpty) {
+    throw Exception(
+      'Missing or empty SUPABASE_ANON_KEY environment variable. '
+      'Please ensure .env file contains: SUPABASE_ANON_KEY="eyJ..."',
+    );
+  }
+
+  debugPrint(
+    '[Supabase Init] URL: ${supabaseUrl.split('/').take(3).join('/')}/... '
+    'Key: ${supabaseAnonKey.substring(0, 10)}...',
+  );
+
   // Lock to portrait
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
@@ -31,8 +54,8 @@ Future<void> main() async {
   // Supabase initialises its own session persistence via shared_preferences
   // internally — existing sessions are restored automatically on app restart.
   await Supabase.initialize(
-    url: dotenv.env['SUPABASE_URL']!,
-    anonKey: dotenv.env['SUPABASE_ANON_KEY']!,
+    url: supabaseUrl,
+    anonKey: supabaseAnonKey,
   );
 
   runApp(

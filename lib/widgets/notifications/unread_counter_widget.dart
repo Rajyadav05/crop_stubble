@@ -9,9 +9,10 @@ class UnreadCounterWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Activate realtime listener
-    ref.watch(notificationRealtimeProvider);
-    
+    // We don't need to watch realtime provider here - it causes unnecessary rebuilds.
+    // The realtime provider is used elsewhere for actual real-time updates.
+    // This widget only cares about the unread count.
+
     final countAsync = ref.watch(unreadNotificationCountProvider);
 
     return Stack(
@@ -33,7 +34,10 @@ class UnreadCounterWidget extends ConsumerWidget {
                 ),
                 child: Text(
                   count > 99 ? '99+' : count.toString(),
-                  style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold),
                   textAlign: TextAlign.center,
                 ),
               ),
