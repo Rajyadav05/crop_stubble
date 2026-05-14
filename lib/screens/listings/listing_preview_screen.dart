@@ -2,9 +2,11 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/localization/localization_helper.dart';
 import '../../models/listing_model.dart';
 import '../../providers/listing_provider.dart';
 import '../../widgets/listings/upload_progress_widget.dart';
+import '../../utils/currency_formatter.dart';
 
 class ListingPreviewScreen extends ConsumerStatefulWidget {
   final ListingModel listing;
@@ -17,7 +19,8 @@ class ListingPreviewScreen extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<ListingPreviewScreen> createState() => _ListingPreviewScreenState();
+  ConsumerState<ListingPreviewScreen> createState() =>
+      _ListingPreviewScreenState();
 }
 
 class _ListingPreviewScreenState extends ConsumerState<ListingPreviewScreen> {
@@ -25,11 +28,13 @@ class _ListingPreviewScreenState extends ConsumerState<ListingPreviewScreen> {
 
   Future<void> _submit() async {
     setState(() => _isUploading = true);
-    
-    final success = await ref.read(listingNotifierProvider.notifier).createListingWithImages(
-      listing: widget.listing,
-      images: widget.images,
-    );
+
+    final success = await ref
+        .read(listingNotifierProvider.notifier)
+        .createListingWithImages(
+          listing: widget.listing,
+          images: widget.images,
+        );
 
     if (success && mounted) {
       ref.invalidate(farmerListingsProvider);
@@ -38,15 +43,18 @@ class _ListingPreviewScreenState extends ConsumerState<ListingPreviewScreen> {
       setState(() => _isUploading = false);
       final error = ref.read(listingNotifierProvider).error;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to submit: $error'), backgroundColor: Colors.red),
+        SnackBar(
+            content: Text('${context.l10n.failedToSubmit}: $error'),
+            backgroundColor: Colors.red),
       );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Review Listing')),
+      appBar: AppBar(title: Text(l10n.reviewListing)),
       body: Stack(
         children: [
           SingleChildScrollView(
@@ -54,11 +62,10 @@ class _ListingPreviewScreenState extends ConsumerState<ListingPreviewScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _buildSummaryCard(),
+                _buildSummaryCard(context),
                 const SizedBox(height: 20),
-                _buildImagesPreview(),
+                _buildImagesPreview(context),
                 const SizedBox(height: 32),
-                
                 if (_isUploading)
                   UploadProgressWidget(isUploading: _isUploading)
                 else
@@ -69,19 +76,21 @@ class _ListingPreviewScreenState extends ConsumerState<ListingPreviewScreen> {
                       backgroundColor: const Color(0xFF00E676),
                       foregroundColor: Colors.black,
                     ),
-                    child: const Text('Confirm & Publish Listing', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    child: Text(l10n.confirmAndPublishListing,
+                        style: const TextStyle(
+                            fontWeight: FontWeight.bold, fontSize: 16)),
                   ),
               ],
             ),
           ),
-          if (_isUploading)
-            Container(color: Colors.black54),
+          if (_isUploading) Container(color: Colors.black54),
         ],
       ),
     );
   }
 
-  Widget _buildSummaryCard() {
+  Widget _buildSummaryCard(BuildContext context) {
+    final l10n = context.l10n;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -92,16 +101,24 @@ class _ListingPreviewScreenState extends ConsumerState<ListingPreviewScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Listing Summary', style: TextStyle(color: Color(0xFF00E676), fontSize: 18, fontWeight: FontWeight.bold)),
+          Text(l10n.listingSummary,
+              style: const TextStyle(
+                  color: Color(0xFF00E676),
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold)),
           const Divider(color: Colors.white24, height: 30),
-          _buildRow('Crop Type', widget.listing.cropType),
+          _buildRow(l10n.cropType, widget.listing.cropType),
           const SizedBox(height: 12),
-          _buildRow('Total Residue', '${widget.listing.residueQuantity.toStringAsFixed(1)} tonnes'),
+          _buildRow(l10n.totalResidue,
+              '${widget.listing.residueQuantity.toStringAsFixed(1)} tonnes'),
           const SizedBox(height: 12),
-          _buildRow('Expected Payout', '₹${widget.listing.expectedPrice.toStringAsFixed(0)}', isHighlight: true),
+          _buildRow(l10n.expectedPayout,
+              CurrencyFormatter.format(widget.listing.expectedPrice),
+              isHighlight: true),
           if (widget.listing.pickupDate != null) ...[
             const SizedBox(height: 12),
-            _buildRow('Pickup Date', '${widget.listing.pickupDate!.day}/${widget.listing.pickupDate!.month}/${widget.listing.pickupDate!.year}'),
+            _buildRow(l10n.pickupDate,
+                '${widget.listing.pickupDate!.day}/${widget.listing.pickupDate!.month}/${widget.listing.pickupDate!.year}'),
           ],
         ],
       ),
@@ -112,24 +129,26 @@ class _ListingPreviewScreenState extends ConsumerState<ListingPreviewScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: const TextStyle(color: Colors.white54, fontSize: 14)),
-        Text(
-          value, 
-          style: TextStyle(
-            color: isHighlight ? const Color(0xFF69F0AE) : Colors.white,
-            fontWeight: isHighlight ? FontWeight.bold : FontWeight.normal,
-            fontSize: isHighlight ? 16 : 14,
-          )
-        ),
+        Text(label,
+            style: const TextStyle(color: Colors.white54, fontSize: 14)),
+        Text(value,
+            style: TextStyle(
+              color: isHighlight ? const Color(0xFF69F0AE) : Colors.white,
+              fontWeight: isHighlight ? FontWeight.bold : FontWeight.normal,
+              fontSize: isHighlight ? 16 : 14,
+            )),
       ],
     );
   }
 
-  Widget _buildImagesPreview() {
+  Widget _buildImagesPreview(BuildContext context) {
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Attached Images (${widget.images.length})', style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.bold)),
+        Text(l10n.imagesAttached(widget.images.length.toString()),
+            style: const TextStyle(
+                color: Colors.white70, fontWeight: FontWeight.bold)),
         const SizedBox(height: 12),
         SizedBox(
           height: 80,

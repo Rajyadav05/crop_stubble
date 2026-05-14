@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../providers/auth_provider.dart';
 import '../../router/app_router.dart';
+import '../../core/localization/localization_helper.dart';
+
+import '../../core/error_helper.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -22,7 +25,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final password = _passwordController.text.trim();
 
     if (id.isEmpty || password.isEmpty) {
-      _showSnack('Please enter username/email and password.');
+      _showSnack(context.l10n.enterCredentialsError);
       return;
     }
 
@@ -41,7 +44,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       final route = await getPostLoginRoute(ref, userData['id']);
       if (mounted) context.go(route);
     } catch (e) {
-      _showSnack('Login failed: ${e.toString().replaceAll('Exception: ', '')}');
+      if (isNetworkError(e)) {
+        _showSnack(context.l10n.networkConnectionError);
+      } else {
+        _showSnack(context.l10n.loginFailed(e.toString().replaceAll('Exception: ', '')));
+      }
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -67,17 +74,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               const Icon(Icons.agriculture_rounded,
                   size: 80, color: Color(0xFF00E676)),
               const SizedBox(height: 20),
-              const Text('Welcome Back',
+              Text(context.l10n.welcomeBack,
                   style: TextStyle(
                       color: Colors.white,
                       fontSize: 28,
                       fontWeight: FontWeight.bold),
                   textAlign: TextAlign.center),
               const SizedBox(height: 40),
-              _buildField(controller: _idController, label: 'Username or Email',
+              _buildField(controller: _idController, label: context.l10n.usernameOrEmail,
                   icon: Icons.person_outline_rounded),
               const SizedBox(height: 16),
-              _buildField(controller: _passwordController, label: 'Password',
+              _buildField(controller: _passwordController, label: context.l10n.password,
                   icon: Icons.lock_outline_rounded,
                   obscure: _obscurePassword,
                   toggleObscure: () =>
@@ -89,12 +96,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           color: Color(0xFF00E676)))
                   : ElevatedButton(
                       onPressed: _login,
-                      child: const Text('Login'),
+                      child: Text(context.l10n.loginButton),
                     ),
               const SizedBox(height: 16),
               TextButton(
                 onPressed: () => context.push('/register'),
-                child: const Text('New user? Register here',
+                child: Text(context.l10n.newUserRegister,
                     style: TextStyle(color: Color(0xFF69F0AE))),
               ),
             ],

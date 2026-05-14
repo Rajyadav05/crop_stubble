@@ -1,27 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/localization/localization_helper.dart';
 import '../../models/notification_model.dart';
 
 class NotificationCardWidget extends StatelessWidget {
   final NotificationModel notification;
   final VoidCallback? onDismiss;
 
-  const NotificationCardWidget({super.key, required this.notification, this.onDismiss});
+  const NotificationCardWidget(
+      {super.key, required this.notification, this.onDismiss});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final d = notification.createdAt.toLocal();
     final now = DateTime.now();
     String timeAgo;
     final diff = now.difference(d);
     if (diff.inMinutes < 1) {
-      timeAgo = 'Just now';
+      timeAgo = l10n.justNow;
     } else if (diff.inMinutes < 60) {
-      timeAgo = '${diff.inMinutes}m ago';
+      timeAgo = l10n.minutesAgo(diff.inMinutes);
     } else if (diff.inHours < 24) {
-      timeAgo = '${diff.inHours}h ago';
+      timeAgo = l10n.hoursAgo(diff.inHours);
     } else {
-      timeAgo = '${diff.inDays}d ago';
+      timeAgo = l10n.daysAgo(diff.inDays);
     }
 
     return Dismissible(
@@ -43,10 +46,14 @@ class NotificationCardWidget extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: notification.isRead ? const Color(0xFF1a1a1a) : const Color(0xFF1a2a1a),
+            color: notification.isRead
+                ? const Color(0xFF1a1a1a)
+                : const Color(0xFF1a2a1a),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: notification.isRead ? Colors.white12 : const Color(0xFF00E676).withValues(alpha: 0.3),
+              color: notification.isRead
+                  ? Colors.white12
+                  : const Color(0xFF00E676).withValues(alpha: 0.3),
             ),
           ),
           child: Row(
@@ -74,7 +81,9 @@ class NotificationCardWidget extends StatelessWidget {
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 15,
-                              fontWeight: notification.isRead ? FontWeight.normal : FontWeight.bold,
+                              fontWeight: notification.isRead
+                                  ? FontWeight.normal
+                                  : FontWeight.bold,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -94,12 +103,15 @@ class NotificationCardWidget extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       notification.message,
-                      style: const TextStyle(color: Colors.white54, fontSize: 13),
+                      style:
+                          const TextStyle(color: Colors.white54, fontSize: 13),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 6),
-                    Text(timeAgo, style: const TextStyle(color: Colors.white38, fontSize: 11)),
+                    Text(timeAgo,
+                        style: const TextStyle(
+                            color: Colors.white38, fontSize: 11)),
                   ],
                 ),
               ),

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../providers/payments_provider.dart';
 import '../../widgets/payments/earnings_summary_card.dart';
 import '../../widgets/payments/transaction_card_widget.dart';
+import '../../utils/currency_formatter.dart';
 
 class EarningsDashboardScreen extends ConsumerWidget {
   const EarningsDashboardScreen({super.key});
@@ -52,14 +53,14 @@ class EarningsDashboardScreen extends ConsumerWidget {
                         children: [
                           EarningsSummaryCard(
                             label: 'Total Earnings',
-                            value: '₹${summary.totalEarnings.toStringAsFixed(0)}',
+                            value: CurrencyFormatter.format(summary.totalEarnings),
                             icon: Icons.account_balance_wallet_rounded,
                             color: const Color(0xFF69F0AE),
                           ),
                           const SizedBox(width: 12),
                           EarningsSummaryCard(
                             label: 'This Month',
-                            value: '₹${summary.monthlyEarnings.toStringAsFixed(0)}',
+                            value: CurrencyFormatter.format(summary.monthlyEarnings),
                             icon: Icons.calendar_month_rounded,
                             color: const Color(0xFF40C4FF),
                           ),
@@ -70,14 +71,14 @@ class EarningsDashboardScreen extends ConsumerWidget {
                         children: [
                           EarningsSummaryCard(
                             label: 'Pending',
-                            value: '₹${summary.pendingSettlements.toStringAsFixed(0)}',
+                            value: CurrencyFormatter.format(summary.pendingSettlements),
                             icon: Icons.hourglass_empty_rounded,
                             color: Colors.orangeAccent,
                           ),
                           const SizedBox(width: 12),
                           EarningsSummaryCard(
                             label: 'Completed',
-                            value: '₹${summary.completedPayments.toStringAsFixed(0)}',
+                            value: CurrencyFormatter.format(summary.completedPayments),
                             icon: Icons.check_circle_outline,
                             color: const Color(0xFF00E676),
                           ),

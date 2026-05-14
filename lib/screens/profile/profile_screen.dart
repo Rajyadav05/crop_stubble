@@ -5,12 +5,14 @@ import '../../providers/farmer_profile_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/completion_progress_bar.dart';
 import '../../widgets/profile_avatar.dart';
+import '../../core/localization/localization_helper.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final profileAsync = ref.watch(farmerProfileProvider);
 
     return Scaffold(
@@ -18,7 +20,7 @@ class ProfileScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: const Color(0xFF1B5E20),
         foregroundColor: Colors.white,
-        title: const Text('My Profile'),
+        title: Text(l10n.myProfileTitle),
         centerTitle: true,
         actions: [
           IconButton(
@@ -31,13 +33,13 @@ class ProfileScreen extends ConsumerWidget {
         loading: () => const Center(
             child: CircularProgressIndicator(color: Color(0xFF00E676))),
         error: (e, _) => Center(
-            child: Text('Error: $e',
+            child: Text(l10n.error(e.toString()),
                 style: const TextStyle(color: Colors.redAccent))),
         data: (farmer) {
           if (farmer == null) {
-            return const Center(
-                child: Text('No profile found.',
-                    style: TextStyle(color: Colors.white70)));
+            return Center(
+                child: Text(l10n.noProfileFound,
+                    style: const TextStyle(color: Colors.white70)));
           }
           return SingleChildScrollView(
             padding: const EdgeInsets.all(20),
@@ -97,29 +99,29 @@ class ProfileScreen extends ConsumerWidget {
                   ]),
                 ),
                 const SizedBox(height: 24),
-                _Section(title: 'Personal Info', icon: Icons.person_rounded,
+                _Section(title: l10n.personalInfo, icon: Icons.person_rounded,
                     children: [
-                  _Row('Phone', farmer.phoneNumber ?? 'Not set'),
+                  _Row(l10n.phone, farmer.phoneNumber ?? l10n.notSet),
                 ]),
                 const SizedBox(height: 16),
                 _Section(
-                    title: 'Location', icon: Icons.location_on_rounded,
+                    title: l10n.location, icon: Icons.location_on_rounded,
                     children: [
-                  _Row('State', farmer.state ?? 'Not set'),
-                  _Row('District', farmer.district ?? 'Not set'),
-                  _Row('Village', farmer.villageAddress ?? 'Not set'),
+                  _Row(l10n.state, farmer.state ?? l10n.notSet),
+                  _Row(l10n.district, farmer.district ?? l10n.notSet),
+                  _Row(l10n.village, farmer.villageAddress ?? l10n.notSet),
                 ]),
                 const SizedBox(height: 16),
-                _Section(title: 'Farm Details', icon: Icons.grass_rounded,
+                _Section(title: l10n.farmDetails, icon: Icons.grass_rounded,
                     children: [
-                  _Row('Preferred Crops',
+                  _Row(l10n.preferredCrops,
                       farmer.preferredCrops.isEmpty
-                          ? 'Not set'
+                          ? l10n.notSet
                           : farmer.preferredCrops.join(', ')),
-                  _Row('Total Land',
+                  _Row(l10n.totalLand,
                       farmer.totalLandArea != null
                           ? '${farmer.totalLandArea} acres'
-                          : 'Not set'),
+                          : l10n.notSet),
                 ]),
                 const SizedBox(height: 24),
                 SizedBox(
@@ -127,7 +129,7 @@ class ProfileScreen extends ConsumerWidget {
                   child: ElevatedButton.icon(
                     onPressed: () => context.push('/edit-profile'),
                     icon: const Icon(Icons.edit_rounded),
-                    label: const Text('Edit Profile'),
+                    label: Text(l10n.editProfileButton),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF2E7D32),
                       foregroundColor: Colors.white,
@@ -143,7 +145,7 @@ class ProfileScreen extends ConsumerWidget {
                   child: ElevatedButton.icon(
                     onPressed: () => context.push('/language-settings'),
                     icon: const Icon(Icons.language_rounded),
-                    label: const Text('Language Settings'),
+                    label: Text(l10n.languageSettings),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF1a2a1a),
                       foregroundColor: Colors.white,
@@ -165,7 +167,7 @@ class ProfileScreen extends ConsumerWidget {
                       }
                     },
                     icon: const Icon(Icons.logout_rounded),
-                    label: const Text('Logout'),
+                    label: Text(l10n.logout),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.redAccent.withValues(alpha: 0.1),
                       foregroundColor: Colors.redAccent,
@@ -230,17 +232,19 @@ class _Row extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SizedBox(
-            width: 100,
+        Expanded(
+            flex: 2,
             child: Text(label,
                 style:
                     const TextStyle(color: Colors.white38, fontSize: 13))),
+        const SizedBox(width: 8),
         Expanded(
+          flex: 3,
           child: Text(value,
               style: TextStyle(
-                  color: value == 'Not set' ? Colors.white24 : Colors.white,
+                  color: value == context.l10n.notSet ? Colors.white24 : Colors.white,
                   fontSize: 13,
-                  fontWeight: value == 'Not set'
+                  fontWeight: value == context.l10n.notSet
                       ? FontWeight.normal
                       : FontWeight.w500)),
         ),

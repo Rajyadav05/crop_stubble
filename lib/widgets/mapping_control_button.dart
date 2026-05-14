@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../models/tracking_session.dart';
 import '../providers/tracking_notifier.dart';
+import '../core/localization/localization_helper.dart';
 import 'save_field_bottom_sheet.dart';
 
 /// Adaptive bottom button bar for all mapping lifecycle states.
@@ -67,13 +68,13 @@ class _MappingControlButtonState extends State<MappingControlButton>
                   children: [
                     _SmallActionBtn(
                       icon: Icons.undo_rounded,
-                      label: 'Undo',
+                      label: context.l10n.undo,
                       onTap: notifier.removeLastPoint,
                     ),
                     const SizedBox(width: 8),
                     _SmallActionBtn(
                       icon: Icons.delete_sweep_rounded,
-                      label: 'Clear',
+                      label: context.l10n.clear,
                       isDestructive: true,
                       onTap: notifier.clearPoints,
                     ),
@@ -86,7 +87,7 @@ class _MappingControlButtonState extends State<MappingControlButton>
                   child: ScaleTransition(
                     scale: _scale,
                     child: _MainButton(
-                      label: 'Finish Mapping',
+                      label: context.l10n.finishMapping,
                       icon: Icons.flag_rounded,
                       gradient: const [Color(0xFF1B5E20), Color(0xFF2E7D32)],
                       glowColor: const Color(0xFF2E7D32),
@@ -114,7 +115,7 @@ class _MappingControlButtonState extends State<MappingControlButton>
               child: ScaleTransition(
                 scale: _scale,
                 child: _MainButton(
-                  label: 'Save Field',
+                  label: context.l10n.saveField,
                   icon: Icons.save_rounded,
                   gradient: const [Color(0xFF1B5E20), Color(0xFF2E7D32)],
                   glowColor: const Color(0xFF2E7D32),
@@ -135,7 +136,7 @@ class _MappingControlButtonState extends State<MappingControlButton>
       // ── Error ─────────────────────────────────────────────────────────────
       case TrackingStatus.error:
         return _MainButton(
-          label: 'Retry',
+          label: context.l10n.retry,
           icon: Icons.refresh_rounded,
           gradient: const [Color(0xFFB71C1C), Color(0xFFD32F2F)],
           glowColor: Colors.red,
@@ -145,7 +146,7 @@ class _MappingControlButtonState extends State<MappingControlButton>
       // ── Idle / stopped / default ──────────────────────────────────────────
       default:
         return _MainButton(
-          label: 'Start Mapping',
+          label: context.l10n.startMapping,
           icon: Icons.play_arrow_rounded,
           gradient: const [Color(0xFF1B5E20), Color(0xFF2E7D32)],
           glowColor: const Color(0xFF2E7D32),
@@ -167,9 +168,9 @@ class _MappingControlButtonState extends State<MappingControlButton>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
-                'Select Mapping Mode',
-                style: TextStyle(
+              Text(
+                context.l10n.selectMappingMode,
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -178,8 +179,8 @@ class _MappingControlButtonState extends State<MappingControlButton>
               const SizedBox(height: 20),
               ListTile(
                 leading: const Icon(Icons.directions_walk_rounded, color: Color(0xFF69F0AE), size: 32),
-                title: const Text('Walk Around Field', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
-                subtitle: const Text('Walk the perimeter using GPS', style: TextStyle(color: Colors.white70)),
+                title: Text(context.l10n.walkAroundField, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+                subtitle: Text(context.l10n.walkAroundFieldSubtitle, style: const TextStyle(color: Colors.white70)),
                 tileColor: Colors.white.withValues(alpha: 0.05),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 onTap: () {
@@ -190,8 +191,8 @@ class _MappingControlButtonState extends State<MappingControlButton>
               const SizedBox(height: 12),
               ListTile(
                 leading: const Icon(Icons.touch_app_rounded, color: Color(0xFF69F0AE), size: 32),
-                title: const Text('Draw On Map', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
-                subtitle: const Text('Tap points on map to draw boundaries', style: TextStyle(color: Colors.white70)),
+                title: Text(context.l10n.drawOnMap, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+                subtitle: Text(context.l10n.drawOnMapSubtitle, style: const TextStyle(color: Colors.white70)),
                 tileColor: Colors.white.withValues(alpha: 0.05),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 onTap: () {
@@ -212,22 +213,22 @@ class _MappingControlButtonState extends State<MappingControlButton>
       context: context,
       builder: (_) => AlertDialog(
         backgroundColor: const Color(0xFF1A1A2E),
-        title: const Text('Cancel Mapping',
-            style: TextStyle(color: Colors.white)),
-        content: const Text(
-          'This will discard the recorded path. Are you sure?',
-          style: TextStyle(color: Colors.white70),
+        title: Text(context.l10n.cancelMapping,
+            style: const TextStyle(color: Colors.white)),
+        content: Text(
+          context.l10n.cancelMappingSubtitle,
+          style: const TextStyle(color: Colors.white70),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Keep Going',
-                style: TextStyle(color: Color(0xFF69F0AE))),
+            child: Text(context.l10n.keepGoing,
+                style: const TextStyle(color: Color(0xFF69F0AE))),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Discard',
-                style: TextStyle(color: Color(0xFFFF5252))),
+            child: Text(context.l10n.discard,
+                style: const TextStyle(color: Color(0xFFFF5252))),
           ),
         ],
       ),

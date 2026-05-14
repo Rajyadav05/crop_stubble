@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../models/order_model.dart';
+import '../../core/localization/localization_helper.dart';
 
 class OrderStatusChip extends StatelessWidget {
   final OrderStatus status;
@@ -8,6 +9,7 @@ class OrderStatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     Color statusColor;
     switch (status) {
       case OrderStatus.requested:
@@ -27,6 +29,25 @@ class OrderStatusChip extends StatelessWidget {
         break;
     }
 
+    String statusText;
+    switch (status) {
+      case OrderStatus.requested:
+        statusText = l10n.statusRequested;
+        break;
+      case OrderStatus.accepted:
+        statusText = l10n.statusAccepted;
+        break;
+      case OrderStatus.rejected:
+        statusText = l10n.statusRejected;
+        break;
+      case OrderStatus.pickup_pending:
+        statusText = l10n.statusPickupPending;
+        break;
+      case OrderStatus.completed:
+        statusText = l10n.statusCompleted;
+        break;
+    }
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
@@ -35,7 +56,7 @@ class OrderStatusChip extends StatelessWidget {
         border: Border.all(color: statusColor.withValues(alpha: 0.3)),
       ),
       child: Text(
-        status.displayName.toUpperCase(),
+        statusText.toUpperCase(),
         style: TextStyle(
           color: statusColor,
           fontSize: 10,

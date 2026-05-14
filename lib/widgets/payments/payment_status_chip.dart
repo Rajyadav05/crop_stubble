@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/localization_helper.dart';
 import '../../models/transaction_model.dart';
 
 class PaymentStatusChip extends StatelessWidget {
@@ -8,6 +9,7 @@ class PaymentStatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     Color statusColor;
     switch (status) {
       case PaymentStatus.pending:
@@ -35,7 +37,7 @@ class PaymentStatusChip extends StatelessWidget {
         border: Border.all(color: statusColor.withValues(alpha: 0.3)),
       ),
       child: Text(
-        status.displayName.toUpperCase(),
+        _statusLabel(l10n, status).toUpperCase(),
         style: TextStyle(
           color: statusColor,
           fontSize: 10,
@@ -43,5 +45,20 @@ class PaymentStatusChip extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String _statusLabel(dynamic l10n, PaymentStatus status) {
+    switch (status) {
+      case PaymentStatus.pending:
+        return l10n.paymentStatusPending;
+      case PaymentStatus.processing:
+        return l10n.paymentStatusProcessing;
+      case PaymentStatus.completed:
+        return l10n.paymentStatusCompleted;
+      case PaymentStatus.failed:
+        return l10n.paymentStatusFailed;
+      case PaymentStatus.cancelled:
+        return l10n.paymentStatusCancelled;
+    }
   }
 }

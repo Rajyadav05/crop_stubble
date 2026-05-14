@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/localization_helper.dart';
 
 class NotificationFilterBar extends StatelessWidget {
   final String selectedFilter;
@@ -10,7 +11,15 @@ class NotificationFilterBar extends StatelessWidget {
     required this.onFilterChanged,
   });
 
-  static const filters = ['all', 'unread', 'listings', 'orders', 'logistics', 'payments', 'system'];
+  static const filters = [
+    'all',
+    'unread',
+    'listings',
+    'orders',
+    'logistics',
+    'payments',
+    'system'
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +32,7 @@ class NotificationFilterBar extends StatelessWidget {
           return Padding(
             padding: const EdgeInsets.only(right: 8),
             child: FilterChip(
-              label: Text(_getLabel(f)),
+              label: Text(_getLabel(context, f)),
               selected: isSelected,
               onSelected: (_) => onFilterChanged(f),
               selectedColor: const Color(0xFF00E676).withValues(alpha: 0.2),
@@ -33,7 +42,8 @@ class NotificationFilterBar extends StatelessWidget {
                 fontSize: 13,
               ),
               backgroundColor: const Color(0xFF1a1a1a),
-              side: BorderSide(color: isSelected ? const Color(0xFF00E676) : Colors.white24),
+              side: BorderSide(
+                  color: isSelected ? const Color(0xFF00E676) : Colors.white24),
             ),
           );
         }).toList(),
@@ -41,22 +51,23 @@ class NotificationFilterBar extends StatelessWidget {
     );
   }
 
-  String _getLabel(String filter) {
+  String _getLabel(BuildContext context, String filter) {
+    final l10n = context.l10n;
     switch (filter) {
       case 'all':
-        return 'All';
+        return l10n.all;
       case 'unread':
-        return 'Unread';
+        return l10n.unread;
       case 'listings':
-        return 'Listings';
+        return l10n.listingAlerts;
       case 'orders':
-        return 'Orders';
+        return l10n.orderAlerts;
       case 'logistics':
-        return 'Logistics';
+        return l10n.logisticsAlerts;
       case 'payments':
-        return 'Payments';
+        return l10n.paymentAlerts;
       case 'system':
-        return 'System';
+        return l10n.systemAlerts;
       default:
         return filter;
     }

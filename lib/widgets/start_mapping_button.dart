@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/localization/localization_helper.dart';
 
 /// The primary call-to-action button shown at the bottom of the map screen.
 /// Currently a stub — functionality will be wired up in Phase 2.
@@ -42,21 +43,23 @@ class _StartMappingButtonState extends State<StartMappingButton>
       widget.onPressed!();
     } else {
       // Phase 1 stub — inform the user this is coming.
+      final l10n = context.l10n;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Row(
+          content: Row(
             children: [
-              Icon(Icons.info_outline, color: Colors.white, size: 18),
-              SizedBox(width: 10),
+              const Icon(Icons.info_outline, color: Colors.white, size: 18),
+              const SizedBox(width: 10),
               Text(
-                'Field mapping will be enabled in Phase 2!',
-                style: TextStyle(color: Colors.white),
+                l10n.fieldMappingComingSoon,
+                style: const TextStyle(color: Colors.white),
               ),
             ],
           ),
           backgroundColor: const Color(0xFF2E7D32),
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           duration: const Duration(seconds: 2),
         ),
       );
@@ -75,8 +78,8 @@ class _StartMappingButtonState extends State<StartMappingButton>
           child: ElevatedButton.icon(
             onPressed: _handleTap,
             icon: const Icon(Icons.play_arrow_rounded, size: 26),
-            label: const Text(
-              'Start Mapping',
+            label: Text(
+              context.l10n.startMapping,
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w700,

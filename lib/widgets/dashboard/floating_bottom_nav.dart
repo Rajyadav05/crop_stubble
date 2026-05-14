@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/localization_helper.dart';
 
 class FloatingBottomNav extends StatelessWidget {
   final int currentIndex;
@@ -38,27 +39,28 @@ class FloatingBottomNav extends StatelessWidget {
           unselectedItemColor: Colors.white54,
           showSelectedLabels: true,
           showUnselectedLabels: false,
-          selectedLabelStyle: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
-          items: const [
+          selectedLabelStyle:
+              const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
+          items: [
             BottomNavigationBarItem(
               icon: Icon(Icons.home_rounded),
-              label: 'Home',
+              label: context.l10n.dashboard,
             ),
             BottomNavigationBarItem(
               icon: Icon(Icons.inventory_2_rounded),
-              label: 'Listings',
+              label: context.l10n.myListings,
             ),
             BottomNavigationBarItem(
               icon: Icon(Icons.local_shipping_rounded),
-              label: 'Logistics',
+              label: context.l10n.logistics,
             ),
             BottomNavigationBarItem(
               icon: Icon(Icons.account_balance_wallet_rounded),
-              label: 'Wallet',
+              label: context.l10n.payments,
             ),
             BottomNavigationBarItem(
               icon: Icon(Icons.person_rounded),
-              label: 'Profile',
+              label: context.l10n.profile,
             ),
           ],
         ),

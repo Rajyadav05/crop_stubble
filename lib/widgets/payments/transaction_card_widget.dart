@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../models/transaction_model.dart';
+import '../../utils/currency_formatter.dart';
 import 'payment_status_chip.dart';
 
 class TransactionCardWidget extends StatelessWidget {
@@ -38,7 +39,7 @@ class TransactionCardWidget extends StatelessWidget {
                       const Icon(Icons.account_balance_wallet_rounded, color: Color(0xFF69F0AE), size: 20),
                       const SizedBox(width: 8),
                       Text(
-                        '₹${transaction.netFarmerEarning.toStringAsFixed(0)}',
+                        CurrencyFormatter.format(transaction.netFarmerEarning),
                         style: const TextStyle(color: Color(0xFF69F0AE), fontSize: 18, fontWeight: FontWeight.bold),
                       ),
                     ],
@@ -50,8 +51,8 @@ class TransactionCardWidget extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _buildStat('Total', '₹${transaction.amount.toStringAsFixed(0)}'),
-                  _buildStat('Platform Fee', '₹${transaction.platformFee.toStringAsFixed(0)}'),
+                  _buildStat('Total', CurrencyFormatter.format(transaction.amount)),
+                  _buildStat('Platform Fee', CurrencyFormatter.format(transaction.platformFee)),
                   _buildStat('Date', formattedDate),
                 ],
               ),

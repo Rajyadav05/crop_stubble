@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../providers/pricing_provider.dart';
 import '../../models/pricing_estimation_model.dart';
+import '../../core/localization/localization_helper.dart';
+import '../../utils/currency_formatter.dart';
 class PricingHistoryScreen extends ConsumerWidget {
   const PricingHistoryScreen({super.key});
 
@@ -13,7 +15,7 @@ class PricingHistoryScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: const Color(0xFF0d0d0d),
       appBar: AppBar(
-        title: const Text('Pricing History'),
+        title: Text(context.l10n.pricingHistory),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.pop(),
@@ -24,7 +26,7 @@ class PricingHistoryScreen extends ConsumerWidget {
         error: (e, _) => Center(
           child: Padding(
             padding: const EdgeInsets.all(24.0),
-            child: Text('Error: $e', style: const TextStyle(color: Colors.redAccent)),
+            child: Text(context.l10n.error(e.toString()), style: const TextStyle(color: Colors.redAccent)),
           ),
         ),
         data: (history) {
@@ -35,9 +37,9 @@ class PricingHistoryScreen extends ConsumerWidget {
                 children: [
                   const Icon(Icons.history_rounded, size: 64, color: Colors.white24),
                   const SizedBox(height: 16),
-                  const Text('No Pricing History', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+                  Text(context.l10n.noHistoryFound, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
-                  const Text('Your saved estimations will appear here.', style: TextStyle(color: Colors.white54)),
+                  Text(context.l10n.savedEstimationsAppearHere, style: const TextStyle(color: Colors.white54)),
                   const SizedBox(height: 24),
                   ElevatedButton(
                     onPressed: () => context.push('/pricing'),
@@ -45,7 +47,7 @@ class PricingHistoryScreen extends ConsumerWidget {
                       backgroundColor: const Color(0xFF00E676),
                       foregroundColor: Colors.black,
                     ),
-                    child: const Text('New Estimation'),
+                    child: Text(context.l10n.newEstimation),
                   ),
                 ],
               ),
@@ -124,9 +126,9 @@ class _HistoryCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildStat('Estimated Weight', '${estimation.estimatedTonnes.toStringAsFixed(1)} t'),
-                _buildStat('Distance', '${estimation.distanceKm.toStringAsFixed(0)} km'),
-                _buildStat('Payout', '₹${estimation.farmerEarnings.toStringAsFixed(0)}', isHighlight: true),
+                _buildStat(context.l10n.estimatedWeight, '${estimation.estimatedTonnes.toStringAsFixed(1)} t'),
+                _buildStat(context.l10n.distanceLabel, '${estimation.distanceKm.toStringAsFixed(0)} km'),
+                _buildStat(context.l10n.payoutLabel, CurrencyFormatter.format(estimation.farmerEarnings), isHighlight: true),
               ],
             ),
           ],

@@ -1,26 +1,539 @@
 {
   "@@locale": "hi",
-  "appTitle": "फसल अवशेष बाज़ार",
+  "appTitle": "फसल के ठूंठ बाज़ार",
   "login": "लॉग इन करें",
-  "logout": "लॉग आउट करें",
+  "logout": "लॉग आउट",
   "dashboard": "डैशबोर्ड",
   "settings": "सेटिंग्स",
   "language": "भाषा",
   "languageSettings": "भाषा सेटिंग्स",
-  "selectLanguage": "भाषा चुनें",
-  "savePreferences": "प्राथमिकताएं सहेजें",
-  "english": "English",
+  "selectLanguage": "भाषा चुने",
+  "savePreferences": "प्राथमिकताएँ सहेजें",
+  "english": "अंग्रेज़ी",
   "hindi": "हिंदी",
   "marathi": "मराठी",
-  "myListings": "मेरी लिस्टिंग",
-  "orders": "ऑर्डर",
-  "logistics": "लॉजिस्टिक्स",
+  "myListings": "मेरी सूचियाँ",
+  "profile": "प्रोफ़ाइल",
+  "orders": "आदेश",
+  "logistics": "रसद",
   "payments": "भुगतान",
   "notifications": "सूचनाएं",
-  "error": "त्रुटि",
-  "retry": "पुनः प्रयास करें",
+  "retry": "पुन: प्रयास करें",
   "success": "सफलता",
-  "cancel": "रद्द करें",
-  "confirm": "पुष्टि करें",
-  "noDataFound": "कोई डेटा नहीं मिला।"
+  "cancel": "रद्द करना",
+  "confirm": "पुष्टि करना",
+  "noDataFound": "डाटा प्राप्त नहीं हुआ।",
+  "all": "सभी",
+  "unread": "अपठित ग",
+  "markAllRead": "सभी को पढ़ा दिखाएं",
+  "searchNotifications": "सूचनाएं खोजें...",
+  "allCaughtUp": "सारी जानकारी प्राप्त!",
+  "noNotificationsFound": "कोई सूचना नहीं मिली.",
+  "notificationSettingsTitle": "अधिसूचना सेटिंग्स",
+  "chooseWhichNotificationsYouWantToReceive": "चुनें कि आप कौन सी सूचनाएं प्राप्त करना चाहते हैं।",
+  "listingAlerts": "लिस्टिंग अलर्ट",
+  "listingAlertsDescription": "आपकी लिस्टिंग के लिए अनुमोदन और अस्वीकृति अपडेट।",
+  "orderAlerts": "ऑर्डर अलर्ट",
+  "orderAlertsDescription": "नए आदेश, स्वीकृतियाँ और अस्वीकृतियाँ।",
+  "logisticsAlerts": "रसद अलर्ट",
+  "logisticsAlertsDescription": "पिकअप असाइनमेंट, ट्रांज़िट और डिलीवरी अपडेट।",
+  "paymentAlerts": "भुगतान अलर्ट",
+  "paymentAlertsDescription": "निपटान प्रसंस्करण और भुगतान पूर्णता।",
+  "systemAlerts": "सिस्टम अलर्ट",
+  "systemAlertsDescription": "प्लेटफ़ॉर्म घोषणाएँ और रखरखाव नोटिस।",
+  "settingsSaved": "सेटिंग्स को सहेजा गया",
+  "notificationDetailsTitle": "अधिसूचना",
+  "date": "तारीख",
+  "category": "वर्ग",
+  "reference": "संदर्भ",
+  "viewReference": "संदर्भ देखें",
+  "justNow": "बस अब ",
+  "drawingField": "ड्राइंग फ़ील्ड",
+  "fieldDrawn": "फ़ील्ड खींचा गया",
+  "recordingPath": "रिकॉर्डिंग पथ",
+  "pathRecorded": "पथ रिकार्ड किया गया",
+  "points": "अंक",
+  "areaSqm": "क्षेत्रफल (वर्ग मीटर)",
+  "areaHa": "क्षेत्रफल (हेक्टेयर)",
+  "accuracy": "शुद्धता",
+  "latitude": "अक्षां",
+  "longitude": "एलएनजी",
+  "fieldMappingComingSoon": "चरण 2 में फ़ील्ड मैपिंग सक्षम की जाएगी!",
+  "startMapping": "मैपिंग प्रारंभ करें",
+  "notificationListingApproved": "सूची स्वीकृत",
+  "notificationListingRejected": "सूची अस्वीकृत",
+  "notificationOrderReceived": "आदेश प्राप्त हुआ",
+  "notificationOrderAccepted": "आदेश स्वीकार किया गया",
+  "notificationOrderRejected": "आदेश अस्वीकृत",
+  "notificationPickupAssigned": "पिकअप सौंपा गया",
+  "notificationPickupStarted": "पिकअप प्रारंभ",
+  "notificationDeliveryCompleted": "डिलीवरी पूरी हो गई",
+  "notificationPaymentProcessing": "भुगतान प्रसंस्करण",
+  "notificationPaymentCompleted": "भुगतान पूरा हो गया",
+  "notificationSystemAlert": "सिस्टम अलर्ट",
+  "saveMappedField": "मैप किए गए फ़ील्ड को सहेजें",
+  "fieldNameRequired": "फ़ील्ड नाम (आवश्यक)",
+  "pleaseEnterFieldName": "कृपया फ़ील्ड नाम दर्ज करें",
+  "saveField": "फ़ील्ड सहेजें",
+  "fieldSavedSuccessfully": "फ़ील्ड सफलतापूर्वक सहेजा गया!",
+  "userSessionInvalidOrFarmerProfileMissing": "उपयोगकर्ता सत्र अमान्य है या किसान प्रोफ़ाइल गायब है। कृपया लॉग आउट करें और दोबारा लॉग इन करें।",
+  "noFieldPointsRecorded": "कोई फ़ील्ड पॉइंट दर्ज नहीं किया गया.",
+  "fieldAreaNotCalculated": "फ़ील्ड क्षेत्रफल की गणना नहीं की गई.",
+  "failedToSaveField": "फ़ील्ड सहेजने में विफल",
+  "assignPickup": "पिकअप असाइन करें",
+  "driverDetails": "ड्राइवर विवरण",
+  "driverName": "ड्राइवर का नाम",
+  "driverPhone": "ड्राइवर का फ़ोन",
+  "vehicleDetails": "वाहन की सूचना",
+  "vehicleType": "वाहन का प्रकार",
+  "vehicleRegistrationNumber": "वाहन पंजीकरण संख्या",
+  "schedule": "अनुसूची",
+  "time": "समय",
+  "selectDate": "तारीख़ चुनें",
+  "selectTime": "समय चुनें",
+  "specialInstructionsOptional": "विशेष निर्देश (वैकल्पिक)",
+  "requiredField": "आवश्यक",
+  "pleaseSelectPickupDateAndTime": "कृपया पिकअप दिनांक और समय चुनें.",
+  "pickupSuccessfullyAssigned": "पिकअप सफलतापूर्वक असाइन किया गया!",
+  "confirmAssignment": "असाइनमेंट की पुष्टि करें",
+  "tractorTrailer": "ट्रैक्टर ट्रेलर",
+  "miniTruck": "मिनी ट्रक",
+  "heavyTruck": "भारी ट्रक",
+  "pickupTruck": "ट्रक उठाना",
+  "settlementManagement": "निपटान प्रबंधन",
+  "allSettlementsProcessed": "सभी निपटान संसाधित!",
+  "processSettlement": "प्रक्रिया निपटान",
+  "markPaymentComplete": "भुगतान पूर्ण चिह्नित करें",
+  "paymentMode": "भुगतान मोड",
+  "settlementReference": "निपटान संदर्भ",
+  "process": "प्रक्रिया",
+  "completePaymentTitle": "पूर्ण भुगतान",
+  "confirmCompletePaymentMessage": "इस निपटान को पूर्ण के रूप में चिह्नित करें? यह क्रिया अंतिम है.",
+  "complete": "पूरा",
+  "paymentMarkedAsCompleted": "भुगतान पूर्ण के रूप में चिह्नित!",
+  "settlementProcessingInitiated": "निपटान प्रक्रिया प्रारंभ की गई.",
+  "paymentModeManual": "नियमावली",
+  "paymentModeBankTransfer": "बैंक ट्रांसफर",
+  "paymentModeUpi": "है मैं",
+  "paymentModeCash": "नकद",
+  "paymentStatusPending": "लंबित",
+  "paymentStatusProcessing": "प्रसंस्करण",
+  "paymentStatusCompleted": "पुरा होना।",
+  "paymentStatusFailed": "असफल",
+  "paymentStatusCancelled": "रद्द कर दिया गया",
+  "back": "पीछे",
+  "upcomingPickups": "आगामी पिकअप",
+  "viewAll": "सभी को देखें",
+  "driver": "चालक",
+  "scheduled": "अनुसूचित",
+  "viewLogistics": "लॉजिस्टिक्स देखें",
+  "markAsDelivered": "वितरित के रूप में चिह्नित करें",
+  "completeDeliveryWorkflow": "पूर्ण डिलिवरी वर्कफ़्लो",
+  "updatedTo": "को अद्यतन किया गया",
+  "cancelAssignment": "असाइनमेंट रद्द करें",
+  "areYouSureCancelLogisticsAssignment": "क्या आप वाकई इस लॉजिस्टिक्स असाइनमेंट को रद्द करना चाहते हैं? इससे ऑर्डर वापस आ जाएगा ताकि उसे दोबारा सौंपा जा सके।",
+  "cancelLogistics": "रसद रद्द करें",
+  "logisticsCancelled": "रसद रद्द कर दी गई",
+  "logisticsStatusAssigned": "सौंपा गया",
+  "logisticsStatusPickupPending": "पिकअप लंबित है",
+  "logisticsStatusInTransit": "पारगमन में",
+  "logisticsStatusDelivered": "पहुंचा दिया",
+  "logisticsStatusCompleted": "पुरा होना।",
+  "logisticsStatusCancelled": "रद्द कर दिया गया",
+  "updateLocation": "स्थान अद्यतन करें",
+  "weatherConditionSunny": "धूप, 32°से",
+  "goodDayForFieldInspection": "क्षेत्र निरीक्षण के लिए अच्छा दिन है।",
+  "quickActions": "त्वरित कार्रवाई",
+  "newListing": "नई सूची",
+  "myDeals": "मेरे सौदे",
+  "earnings": "आय",
+  "aiPrice": "एआई मूल्य",
+  "totalEarnings": "कुल कमाई",
+  "pendingPayments": "भुगतान रोकना",
+  "estimatedValue": "अनुमानित मूल्य",
+  "activeListings": "सक्रिय सूचियाँ",
+  "createListing": "सूची बनाएं",
+  "cropBiomassDetails": "फसल एवं बायोमास विवरण",
+  "selectFieldAndResidueType": "फ़ील्ड का चयन करें और अवशेष का प्रकार निर्दिष्ट करें।",
+  "errorLoadingFields": "फ़ील्ड लोड करने में त्रुटि:",
+  "noFieldsFound": "कोई फ़ील्ड नहीं मिला",
+  "noFieldsFoundDescription": "आपने अभी तक कोई खेत मैप नहीं किया है। जारी रखने के लिए खेत जोड़ें।",
+  "createYourFirstField": "अपना पहला फ़ील्ड बनाएं",
+  "selectFieldLocation": "फ़ील्ड स्थान चुनें",
+  "mapNewField": "नये क्षेत्र का नक्शा",
+  "selectCropType": "फसल का चयन करें",
+  "harvestDate": "फसल की तारीख",
+  "nextImagesAndQuantity": "अगला: छवियाँ और मात्रा",
+  "quantityAndVisuals": "मात्रा एवं दृश्य",
+  "uploadClearPhotos": "बंडल या ढीले अवशेषों की स्पष्ट तस्वीरें अपलोड करें।",
+  "estimatedResidueQuantity": "अनुमानित अवशेष मात्रा",
+  "autoCalculatedBasedOnFieldArea": "(क्षेत्र क्षेत्र के आधार पर स्वतः गणना)",
+  "uploadImages": "छवियाँ अपलोड करें",
+  "nextAiPricingLogistics": "अगला: एआई मूल्य निर्धारण और लॉजिस्टिक्स",
+  "pricingAndLogistics": "मूल्य निर्धारण एवं रसद",
+  "setExpectedPriceAndPickupPreferences": "अपनी अपेक्षित कीमत और पिकअप प्राथमिकताएँ निर्धारित करें।",
+  "aiPriceSuggestion": "एआई मूल्य सुझाव",
+  "basedOnCurrentMarketDemand": "आपके जिले में वर्तमान बाजार मांग के आधार पर",
+  "yourExpectedPriceTotal": "आपकी अपेक्षित कीमत",
+  "availableForPickupFrom": "से पिकअप के लिए उपलब्ध है",
+  "storageAvailable": "संग्रहण उपलब्ध है",
+  "canYouStoreThisResidueIfPickupIsDelayed": "यदि पिकअप में देरी हो तो क्या आप इस अवशेष को स्टोर कर सकते हैं?",
+  "logisticsNotesOptional": "लॉजिस्टिक्स नोट्स (वैकल्पिक)",
+  "reviewListing": "सूची की समीक्षा करें",
+  "reviewAndPublish": "समीक्षा करें और प्रकाशित करें",
+  "field": "मैदान",
+  "unknown": "अज्ञात",
+  "cropType": "फसल का प्रकार",
+  "estQuantity": "ईएसटी। मात्रा",
+  "expectedPrice": "अपेक्षित कीमत",
+  "pickup": "उठाना",
+  "na": "एन/ए",
+  "storage": "भंडारण",
+  "available": "उपलब्ध",
+  "notAvailable": "उपलब्ध नहीं है",
+  "publishListing": "सूची प्रकाशित करें",
+  "listingPublishedSuccessfully": "सूची सफलतापूर्वक प्रकाशित!",
+  "searchByCropOrId": "फसल या आईडी के आधार पर खोजें...",
+  "noListingsFound": "कोई सूची नहीं मिली",
+  "youDontHaveAnyActiveListingsYet": "आपकी अभी तक कोई सक्रिय सूची नहीं है।",
+  "failedToLoadListings": "सूचियाँ लोड करने में विफल",
+  "listingDetails": "सूची विवरण",
+  "expectedPayout": "अपेक्षित भुगतान",
+  "aiPricingInsight": "एआई मूल्य निर्धारण अंतर्दृष्टि",
+  "moistureLevel": "नमी का स्तर",
+  "pickupDate": "पिक करने की तिथि",
+  "notSet": "सेट नहीं",
+  "yes": "हाँ",
+  "no": "नहीं",
+  "notes": "टिप्पणियाँ",
+  "realTimeBuyerActivity": "वास्तविक समय क्रेता गतिविधि",
+  "status": "स्थिति",
+  "viewDeal": "डील देखें",
+  "listingPaused": "सूची रोकी गई",
+  "listingResumed": "सूची पुनः प्रारंभ",
+  "deleteListing": "सूची हटाएँ",
+  "confirmDeleteListingMessage": "क्या आप वाकई इस सूची को हटाना चाहते हैं? इस एक्शन को वापस नहीं किया जा सकता।",
+  "delete": "मिटाना",
+  "listingDeleted": "सूची हटाई गई",
+  "relistItem": "आइटम पुनः सूचीबद्ध करें",
+  "relistWillCreateNewListing": "पुनः सूचीबद्ध करने से समान विवरण के साथ एक नई सूची बनेगी। जरूरत पड़ने पर आप कीमत अपडेट कर सकते हैं।",
+  "relist": "पुनः सूचीबद्ध करें",
+  "successfullyRelisted": "सफलतापूर्वक पुनः सूचीबद्ध किया गया",
+  "yourListingIsLive": "आपकी सूची अब लाइव है.",
+  "failedToLoadActivity": "गतिविधि लोड करने में विफल",
+  "yourPriceIsHighlyCompetitive": "आपकी कीमत अत्यधिक प्रतिस्पर्धी है!",
+  "yourExpectedPriceIsSlightlyAboveCurrentMarketAverage": "आपकी अपेक्षित कीमत मौजूदा बाज़ार औसत से थोड़ी ऊपर है।",
+  "dealManagement": "डील प्रबंधन",
+  "incomingRequests": "आने वाले अनुरोध",
+  "activeDeals": "सक्रिय सौदे",
+  "completedDeals": "पूर्ण सौदे",
+  "rejectedDeals": "अस्वीकृत सौदे",
+  "noIncomingRequests": "कोई आवक अनुरोध नहीं.",
+  "noActiveDeals": "कोई सक्रिय डील नहीं.",
+  "noCompletedDealsYet": "अभी तक कोई सौदा पूरा नहीं हुआ.",
+  "noRejectedDeals": "कोई अस्वीकृत सौदा नहीं.",
+  "requests": "अनुरोध",
+  "active": "सक्रिय",
+  "completed": "पुरा होना।",
+  "dealDetails": "डील विवरण",
+  "listingNotFound": "सूची नहीं मिली",
+  "orderDate": "आर्डर की तारीख",
+  "biomassType": "बायोमास प्रकार",
+  "quantity": "मात्रा",
+  "offeredPrice": "प्रस्तावित मूल्य",
+  "acceptDeal": "डील स्वीकार करें",
+  "rejectDeal": "डील अस्वीकार करें",
+  "errorLoadingLogistics": "लॉजिस्टिक्स लोड करने में त्रुटि",
+  "confirmAcceptDealMessage": "क्या आप वाकई इस सौदे को स्वीकार करना चाहते हैं? यह सूची को बिक गया के रूप में चिह्नित कर देगा और अन्य सभी लंबित अनुरोधों को स्वचालित रूप से अस्वीकार कर देगा।",
+  "dealAccepted": "सौदा स्वीकार!",
+  "confirmRejectDealMessage": "क्या आप वाकई इस सौदे को अस्वीकार करना चाहते हैं?",
+  "dealRejected": "डील खारिज",
+  "unknownCrop": "अज्ञात फसल",
+  "listingError": "सूचीकरण त्रुटि",
+  "offer": "प्रस्ताव",
+  "statusRequested": "अनुरोध किया",
+  "statusAccepted": "स्वीकृत",
+  "statusRejected": "अस्वीकार कर दिया",
+  "statusPickupPending": "पिकअप लंबित है",
+  "statusCompleted": "पुरा होना।",
+  "myProfileTitle": "मेरी प्रोफाइल",
+  "noProfileFound": "कोई प्रोफ़ाइल नहीं मिली.",
+  "personalInfo": "व्यक्तिगत जानकारी",
+  "phone": "फ़ोन",
+  "location": "जगह",
+  "state": "राज्य",
+  "selectState": "राज्य चुनें",
+  "district": "ज़िला",
+  "village": "गाँव",
+  "villageOrAddress": "गांव/पता",
+  "farmDetails": "फार्म विवरण",
+  "preferredCrops": "पसंदीदा फसलें",
+  "totalLand": "कुल भूमि",
+  "totalLandAreaAcres": "कुल भूमि क्षेत्रफल (एकड़)",
+  "editProfileButton": "प्रोफ़ाइल संपादित करें",
+  "profileUpdated": "प्रोफाइल अद्यतन किया गया!",
+  "failedToUpdateProfile": "प्रोफ़ाइल अपडेट करने में विफल.",
+  "newPhotoSelected": "नया फ़ोटो चयनित",
+  "fullName": "पूरा नाम",
+  "phoneNumber": "फ़ोन नंबर",
+  "saveChanges": "परिवर्तनों को सुरक्षित करें",
+  "enterCredentialsError": "कृपया उपयोगकर्ता नाम/ईमेल और पासवर्ड दर्ज करें।",
+  "welcomeBack": "वापसी पर स्वागत है",
+  "usernameOrEmail": "उपयोगकर्ता का नाम या ईमेल",
+  "password": "पासवर्ड",
+  "loginButton": "लॉग इन करें",
+  "newUserRegister": "नए उपयोगकर्ता? यहां रजिस्टर करें",
+  "fillAllFieldsError": "कृपया सभी स्थानों को भरें।",
+  "passwordsDoNotMatchError": "सांकेतिक शब्द मेल नहीं खाते।",
+  "passwordTooShortError": "पासवर्ड कम से कम 6 अंकों का होना चाहिए।",
+  "createAccount": "खाता बनाएं",
+  "username": "उपयोगकर्ता नाम",
+  "emailAddress": "मेल पता",
+  "confirmPassword": "पासवर्ड की पुष्टि कीजिये",
+  "alreadyHaveAccountLogin": "क्या आपके पास पहले से एक खाता मौजूद है? लॉग इन करें",
+  "editListing": "एडिट लिस्टिंग",
+  "pauseListing": "सूचीकरण रोकें",
+  "resumeListing": "लिस्टिंग फिर से शुरू करें",
+  "failedToSubmit": "सबमिट करने में विफल",
+  "confirmAndPublishListing": "सूची की पुष्टि एवं प्रकाशन करें",
+  "listingSummary": "लिस्टिंग सारांश",
+  "totalResidue": "कुल अवशेष",
+  "uploadingAndProcessing": "अपलोड और प्रसंस्करण...",
+  "compressingImagesAndSavingListing": "छवियों को संपीड़ित करना और सूची सहेजना",
+  "takePhoto": "फोटो लो",
+  "chooseFromGallery": "गैलरी से चयन करो",
+  "undo": "पूर्ववत",
+  "clear": "स्पष्ट",
+  "finishMapping": "मानचित्रण समाप्त करें",
+  "selectMappingMode": "मैपिंग मोड चुनें",
+  "walkAroundField": "मैदान के चारों ओर चलो",
+  "walkAroundFieldSubtitle": "जीपीएस का उपयोग करके परिधि पर चलें",
+  "drawOnMap": "मानचित्र पर आरेखित करें",
+  "drawOnMapSubtitle": "सीमाएँ खींचने के लिए मानचित्र पर बिंदुओं को टैप करें",
+  "cancelMapping": "मैपिंग रद्द करें",
+  "cancelMappingSubtitle": "इससे रिकॉर्ड किया गया पथ खारिज हो जाएगा. क्या आपको यकीन है?",
+  "keepGoing": "जाता रहना",
+  "discard": "खारिज करना",
+  "filterFields": "फ़ील्ड फ़िल्टर करें",
+  "clearAll": "सभी साफ करें",
+  "sortByDate": "दिनांक के अनुसार क्रमबद्ध करें",
+  "newestFirst": "नवीनतम प्रथम",
+  "oldestFirst": "सबसे पुराना पहले",
+  "cropTypeFilter": "फसल का प्रकार",
+  "noCropTypesAvailable": "फ़िल्टर करने के लिए कोई फसल प्रकार उपलब्ध नहीं है.",
+  "applyFilters": "फ़िल्टर लागू करें",
+  "earningsEstimation": "कमाई का अनुमान",
+  "netFarmerPayout": "शुद्ध किसान भुगतान",
+  "baseRate": "न्यूनतम दर",
+  "estimatedWeight": "अनुमानित वजन",
+  "grossValue": "सकल मूल्य",
+  "handlingCost": "हैंडलिंग खर्च",
+  "industryCostBreakdown": "उद्योग लागत में कमी",
+  "biomassPayout": "बायोमास भुगतान",
+  "platformFee": "प्लेटफ़ॉर्म शुल्क (3%)",
+  "totalIndustryCost": "कुल उद्योग लागत",
+  "saveToMyHistory": "मेरे इतिहास में सहेजें",
+  "pleaseSelectField": "कृपया एक फ़ील्ड चुनें.",
+  "pleaseSelectCropType": "कृपया फसल का प्रकार चुनें.",
+  "pleaseEnterValidWeight": "कृपया टन में वैध अनुमानित वजन दर्ज करें।",
+  "estimationSaved": "अनुमान इतिहास में सहेजा गया",
+  "priceEstimation": "मूल्य अनुमान",
+  "calculateEarnings": "कमाई की गणना करें",
+  "chooseField": "एक फ़ील्ड चुनें",
+  "transportDistance": "परिवहन दूरी",
+  "weightLabel": "वज़न",
+  "priceLabel": "कीमत",
+  "listedLabel": "सूचीबद्ध",
+  "estimatedTonnes": "अनुमानित टन",
+  "tonnes": "टन",
+  "selectFieldStep": "1. फ़ील्ड का चयन करें",
+  "confirmDetailsStep": "2. विवरण की पुष्टि करें",
+  "pricingHistory": "मूल्य निर्धारण इतिहास",
+  "noHistoryFound": "कोई मूल्य निर्धारण इतिहास नहीं मिला.",
+  "newEstimation": "नया अनुमान",
+  "payoutLabel": "भुगतान",
+  "distanceLabel": "दूरी",
+  "savedEstimationsAppearHere": "आपके सहेजे गए अनुमान यहां दिखाई देंगे.",
+  "quantityLabel": "मात्रा",
+  "statusLabel": "स्थिति",
+  "networkConnectionError": "सर्वर से कनेक्ट करने में असमर्थ है। कृपया अपने इंटरनेट कनेक्शन की जाँच करें।",
+  "error": "त्रुटि: {error}",
+  "@error": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "minutesAgo": "{count}m पहले",
+  "@minutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgo": "{count}h पहले",
+  "@hoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daysAgo": "{count}d पहले",
+  "@daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "namaste": "नमस्ते, {name} ðŸ™",
+  "@namaste": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "humidityValue": "आर्द्रता: {value}",
+  "@humidityValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "carbonSavedValue": "{value}T कार्बन सहेजा गया",
+  "@carbonSavedValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "estimatedResidueValue": "~ {value} टन",
+  "@estimatedResidueValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "aiPriceValue": "{value}",
+  "@aiPriceValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "imagesAttached": "{count} छवियाँ संलग्न हैं",
+  "@imagesAttached": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "buyerRequestReceived": "क्रेता अनुरोध प्राप्त हुआ",
+  "@buyerRequestReceived": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "marketAvgValue": "बाज़ार औसत: {amount}/टन",
+  "@marketAvgValue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "errorLoadingListing": "सूची लोड करने में त्रुटि: {error}",
+  "@errorLoadingListing": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "statusUpdatedTo": "स्थिति {status} पर अपडेट की गई",
+  "@statusUpdatedTo": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "acresConfigured": "{value} एकड़",
+  "@acresConfigured": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "loginFailed": "लॉगिन विफल: {error}",
+  "@loginFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "registrationFailed": "पंजीकरण विफल: {error}",
+  "@registrationFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "weightTonnes": "वज़न: {value} टन",
+  "@weightTonnes": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "transport": "परिवहन ({value}km)",
+  "@transport": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "photosAttached": "{count} तस्वीरें संलग्न हैं",
+  "@photosAttached": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "estimatedTonnesDesc": "अनुमानित: {acres} एकड़ के लिए {factor}t प्रति एकड़",
+  "@estimatedTonnesDesc": {
+    "placeholders": {
+      "factor": {
+        "type": "String"
+      },
+      "acres": {
+        "type": "String"
+      }
+    }
+  },
+  "transportDistanceKm": "{distance} किमी (डेमो इंडस्ट्री के लिए)",
+  "@transportDistanceKm": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  }
 }

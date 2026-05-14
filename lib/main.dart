@@ -6,13 +6,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:crop_stubble/l10n/app_localizations.dart';
 
 import 'providers/fields_notifier.dart';
-import 'providers/tracking_notifier.dart';
 import 'providers/locale_provider.dart';
-import 'core/localization/language_constants.dart';
+import 'providers/tracking_notifier.dart';
 import 'router/app_router.dart';
 import 'utils/app_constants.dart';
 
@@ -58,9 +56,14 @@ Future<void> main() async {
     anonKey: supabaseAnonKey,
   );
 
+  final initialLocale = await LocaleNotifier.loadSavedLocale();
+
   runApp(
-    const ProviderScope(
-      child: BiomassMarketplaceApp(),
+    ProviderScope(
+      overrides: [
+        localeProvider.overrideWith((ref) => LocaleNotifier(initialLocale)),
+      ],
+      child: const BiomassMarketplaceApp(),
     ),
   );
 }
@@ -85,13 +88,8 @@ class BiomassMarketplaceApp extends ConsumerWidget {
         theme: _buildTheme(),
         routerConfig: router,
         locale: currentLocale,
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: LanguageConstants.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
       ),
     );
   }

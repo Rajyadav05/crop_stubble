@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../models/listing_model.dart';
+import '../../utils/currency_formatter.dart';
 
 /// Shows a checklist of auto-validation signals the admin should verify.
 class ReviewChecklistWidget extends StatelessWidget {
@@ -60,7 +61,7 @@ class ReviewChecklistWidget extends StatelessWidget {
           '${listing.residueQuantity.toStringAsFixed(1)} t'),
       ('Pricing within normal range (0.2x–2x market)',
           pricingOk,
-          '₹${listing.expectedPrice.toStringAsFixed(0)} vs ₹${listing.estimatedMarketPrice.toStringAsFixed(0)}'),
+          '${CurrencyFormatter.format(listing.expectedPrice)} vs ${CurrencyFormatter.format(listing.estimatedMarketPrice)}'),
       ('Valid future pickup date', pickupOk,
           listing.pickupDate != null
               ? listing.pickupDate!.toLocal().toString().split(' ')[0]

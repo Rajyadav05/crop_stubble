@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import '../../models/listing_model.dart';
 import 'listing_status_chip.dart';
 import '../../providers/listing_provider.dart';
+import '../../core/localization/localization_helper.dart';
+import '../../utils/currency_formatter.dart';
 
 class FarmerListingCard extends ConsumerWidget {
   final ListingModel listing;
@@ -46,32 +48,40 @@ class FarmerListingCard extends ConsumerWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF00E676).withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Icon(Icons.eco_rounded, color: Color(0xFF00E676), size: 20),
-                    ),
-                    const SizedBox(width: 12),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          listing.cropType,
-                          style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                Expanded(
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF00E676).withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(8),
                         ),
-                        if (listing.biomassType != null && listing.biomassType!.isNotEmpty)
-                          Text(
-                            listing.biomassType!,
-                            style: const TextStyle(color: Colors.white54, fontSize: 12),
-                          ),
-                      ],
-                    ),
-                  ],
+                        child: const Icon(Icons.eco_rounded, color: Color(0xFF00E676), size: 20),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              listing.cropType,
+                              style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            if (listing.biomassType != null && listing.biomassType!.isNotEmpty)
+                              Text(
+                                listing.biomassType!,
+                                style: const TextStyle(color: Colors.white54, fontSize: 12),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 ListingStatusChip(status: listing.status),
               ],
@@ -80,11 +90,21 @@ class FarmerListingCard extends ConsumerWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildStat('Weight', '${listing.residueQuantity.toStringAsFixed(1)} T'),
+                Expanded(child: _buildStat(context.l10n.weightLabel, '${listing.residueQuantity.toStringAsFixed(1)} T')),
                 Container(width: 1, height: 30, color: Colors.white12),
-                _buildStat('Price', '₹${listing.expectedPrice.toStringAsFixed(0)}', isHighlight: true),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 8.0),
+                    child: _buildStat(context.l10n.priceLabel, CurrencyFormatter.format(listing.expectedPrice), isHighlight: true),
+                  ),
+                ),
                 Container(width: 1, height: 30, color: Colors.white12),
-                _buildStat('Listed', formattedDate),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 8.0),
+                    child: _buildStat(context.l10n.listedLabel, formattedDate),
+                  ),
+                ),
               ],
             ),
             imagesAsync.when(
@@ -96,7 +116,7 @@ class FarmerListingCard extends ConsumerWidget {
                       children: [
                         const Icon(Icons.photo_library_rounded, color: Colors.white38, size: 14),
                         const SizedBox(width: 6),
-                        Text('${images.length} photos attached', style: const TextStyle(color: Colors.white38, fontSize: 12)),
+                        Text(context.l10n.photosAttached('${images.length}'), style: const TextStyle(color: Colors.white38, fontSize: 12)),
                       ],
                     ),
                   );
@@ -116,7 +136,12 @@ class FarmerListingCard extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: Colors.white54, fontSize: 11)),
+        Text(
+          label,
+          style: const TextStyle(color: Colors.white54, fontSize: 11),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         const SizedBox(height: 6),
         Text(
           value,
@@ -125,6 +150,8 @@ class FarmerListingCard extends ConsumerWidget {
             fontSize: 16,
             fontWeight: FontWeight.bold,
           ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
       ],
     );

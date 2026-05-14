@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/localization/localization_helper.dart';
+
 class LanguageSelectionScreen extends StatelessWidget {
   const LanguageSelectionScreen({super.key});
 
@@ -16,19 +18,19 @@ class LanguageSelectionScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Choose Language')),
+      appBar: AppBar(title: Text(context.l10n.selectLanguage)),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             ElevatedButton(
               onPressed: () => _selectLanguage(context, 'en'),
-              child: const Text('English'),
+              child: Text(context.l10n.english),
             ),
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: () => _selectLanguage(context, 'hi'),
-              child: const Text('हिंदी (Hindi)'),
+              child: Text('${context.l10n.hindi} (Hindi)'),
             ),
           ],
         ),

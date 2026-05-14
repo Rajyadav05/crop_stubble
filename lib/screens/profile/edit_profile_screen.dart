@@ -8,6 +8,7 @@ import '../../providers/farmer_profile_provider.dart';
 import '../../utils/india_states.dart';
 import '../../widgets/crop_chips.dart';
 import '../../widgets/profile_avatar.dart';
+import '../../core/localization/localization_helper.dart';
 
 class EditProfileScreen extends ConsumerStatefulWidget {
   const EditProfileScreen({super.key});
@@ -97,16 +98,15 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
       if (success && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('Profile updated!'),
+          SnackBar(content: Text(context.l10n.profileUpdated),
               backgroundColor: Color(0xFF2E7D32)),
         );
         context.pop();
       } else if (mounted) {
-        _showSnack('Failed to update profile.');
+        _showSnack(context.l10n.failedToUpdateProfile);
       }
     } catch (e) {
-      _showSnack('Error: $e');
+      _showSnack(context.l10n.error(e.toString()));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -120,6 +120,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final farmer = ref.watch(farmerProfileProvider).valueOrNull;
 
     return Scaffold(
@@ -127,7 +128,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       appBar: AppBar(
         backgroundColor: const Color(0xFF1B5E20),
         foregroundColor: Colors.white,
-        title: const Text('Edit Profile'),
+        title: Text(l10n.editProfileButton),
         centerTitle: true,
         actions: [
           if (_isLoading)
@@ -165,11 +166,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               ),
             ),
             if (_pickedImage != null)
-              const Padding(
-                padding: EdgeInsets.only(top: 8),
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
                 child: Center(
-                  child: Text('New photo selected',
-                      style: TextStyle(
+                  child: Text(l10n.newPhotoSelected,
+                      style: const TextStyle(
                           color: Color(0xFF00E676), fontSize: 12)),
                 ),
               ),
@@ -188,20 +189,20 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             const SizedBox(height: 28),
 
             // Personal
-            _SectionHeader('Personal Info'),
+            _SectionHeader(l10n.personalInfo),
             const SizedBox(height: 12),
-            _Field(controller: _nameController, label: 'Full Name',
+            _Field(controller: _nameController, label: l10n.fullName,
                 icon: Icons.person_outline_rounded),
             const SizedBox(height: 14),
-            _Field(controller: _phoneController, label: 'Phone Number',
+            _Field(controller: _phoneController, label: l10n.phoneNumber,
                 icon: Icons.phone_outlined,
                 keyboardType: TextInputType.phone),
             const SizedBox(height: 28),
 
             // Location
-            _SectionHeader('Location'),
+            _SectionHeader(l10n.location),
             const SizedBox(height: 12),
-            const Text('State',
+            Text(l10n.state,
                 style: TextStyle(color: Colors.white70, fontSize: 13)),
             const SizedBox(height: 8),
             Container(
@@ -216,7 +217,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   value: _selectedState,
                   isExpanded: true,
                   dropdownColor: const Color(0xFF1a2a1a),
-                  hint: const Text('Select State',
+                  hint: Text(l10n.selectState,
                       style: TextStyle(color: Colors.white38)),
                   style: const TextStyle(color: Colors.white, fontSize: 15),
                   items: IndiaStates.list
@@ -228,22 +229,22 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               ),
             ),
             const SizedBox(height: 14),
-            _Field(controller: _districtController, label: 'District',
+            _Field(controller: _districtController, label: l10n.district,
                 icon: Icons.location_city_rounded),
             const SizedBox(height: 14),
-            _Field(controller: _villageController, label: 'Village / Address',
+            _Field(controller: _villageController, label: l10n.villageOrAddress,
                 icon: Icons.home_rounded),
             const SizedBox(height: 28),
 
             // Farm
-            _SectionHeader('Farm Details'),
+            _SectionHeader(l10n.farmDetails),
             const SizedBox(height: 12),
             _Field(controller: _landAreaController,
-                label: 'Total Land Area (acres)',
+                label: l10n.totalLandAreaAcres,
                 icon: Icons.landscape_rounded,
                 keyboardType: TextInputType.number),
             const SizedBox(height: 16),
-            const Text('Preferred Crops',
+            Text(l10n.preferredCrops,
                 style: TextStyle(color: Colors.white70, fontSize: 13)),
             const SizedBox(height: 10),
             CropChips(
@@ -270,7 +271,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         height: 20,
                         child: CircularProgressIndicator(
                             color: Colors.white, strokeWidth: 2))
-                    : const Text('Save Changes',
+                    : Text(l10n.saveChanges,
                         style: TextStyle(
                             fontSize: 16, fontWeight: FontWeight.bold)),
               ),

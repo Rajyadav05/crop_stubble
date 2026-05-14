@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import '../../models/order_model.dart';
 import '../../providers/order_provider.dart';
 import '../../widgets/orders/order_card.dart';
+import '../../core/localization/localization_helper.dart';
+import '../../core/localization/localization_helper.dart';
 
 class DealsScreen extends ConsumerStatefulWidget {
   const DealsScreen({super.key});
@@ -12,7 +14,8 @@ class DealsScreen extends ConsumerStatefulWidget {
   ConsumerState<DealsScreen> createState() => _DealsScreenState();
 }
 
-class _DealsScreenState extends ConsumerState<DealsScreen> with SingleTickerProviderStateMixin {
+class _DealsScreenState extends ConsumerState<DealsScreen>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
   @override
@@ -29,12 +32,13 @@ class _DealsScreenState extends ConsumerState<DealsScreen> with SingleTickerProv
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final ordersAsync = ref.watch(farmerOrdersProvider);
 
     return Scaffold(
       backgroundColor: const Color(0xFF0d0d0d),
       appBar: AppBar(
-        title: const Text('Deal Management'),
+        title: Text(l10n.dealManagement),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.pop(),
@@ -45,34 +49,45 @@ class _DealsScreenState extends ConsumerState<DealsScreen> with SingleTickerProv
           indicatorColor: const Color(0xFF00E676),
           labelColor: const Color(0xFF00E676),
           unselectedLabelColor: Colors.white54,
-          tabs: const [
-            Tab(text: 'Incoming Requests'),
-            Tab(text: 'Active Deals'),
-            Tab(text: 'Completed Deals'),
-            Tab(text: 'Rejected Deals'),
+          tabs: [
+            Tab(text: l10n.incomingRequests),
+            Tab(text: l10n.activeDeals),
+            Tab(text: l10n.completedDeals),
+            Tab(text: l10n.rejectedDeals),
           ],
         ),
       ),
       body: ordersAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator(color: Color(0xFF00E676))),
-        error: (e, _) => Center(child: Text('Error: $e', style: const TextStyle(color: Colors.redAccent))),
+        loading: () => const Center(
+            child: CircularProgressIndicator(color: Color(0xFF00E676))),
+        error: (e, _) => Center(
+            child: Text(l10n.errorLoadingListing(e.toString()),
+                style: const TextStyle(color: Colors.redAccent))),
         data: (orders) {
-          final incoming = orders.where((o) => o.status == OrderStatus.requested).toList();
-          final active = orders.where((o) => o.status == OrderStatus.accepted || o.status == OrderStatus.pickup_pending).toList();
-          final completed = orders.where((o) => o.status == OrderStatus.completed).toList();
-          final rejected = orders.where((o) => o.status == OrderStatus.rejected).toList();
+          final incoming =
+              orders.where((o) => o.status == OrderStatus.requested).toList();
+          final active = orders
+              .where((o) =>
+                  o.status == OrderStatus.accepted ||
+                  o.status == OrderStatus.pickup_pending)
+              .toList();
+          final completed =
+              orders.where((o) => o.status == OrderStatus.completed).toList();
+          final rejected =
+              orders.where((o) => o.status == OrderStatus.rejected).toList();
 
           return Column(
             children: [
-              _buildStatsHeader(incoming.length, active.length, completed.length),
+              _buildStatsHeader(
+                  incoming.length, active.length, completed.length, l10n),
               Expanded(
                 child: TabBarView(
                   controller: _tabController,
                   children: [
-                    _buildOrderList(incoming, 'No incoming requests.'),
-                    _buildOrderList(active, 'No active deals.'),
-                    _buildOrderList(completed, 'No completed deals yet.'),
-                    _buildOrderList(rejected, 'No rejected deals.'),
+                    _buildOrderList(incoming, l10n.noIncomingRequests),
+                    _buildOrderList(active, l10n.noActiveDeals),
+                    _buildOrderList(completed, l10n.noCompletedDealsYet),
+                    _buildOrderList(rejected, l10n.noRejectedDeals),
                   ],
                 ),
               ),
@@ -83,16 +98,26 @@ class _DealsScreenState extends ConsumerState<DealsScreen> with SingleTickerProv
     );
   }
 
-  Widget _buildStatsHeader(int incoming, int active, int completed) {
+  Widget _buildStatsHeader(
+      int incoming, int active, int completed, dynamic l10n) {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
       child: Row(
         children: [
-          _StatCard(label: 'Requests', value: incoming, color: Colors.orangeAccent),
+          _StatCard(
+              label: l10n.requests,
+              value: incoming,
+              color: Colors.orangeAccent),
           const SizedBox(width: 8),
-          _StatCard(label: 'Active', value: active, color: const Color(0xFF00E676)),
+          _StatCard(
+              label: l10n.active,
+              value: active,
+              color: const Color(0xFF00E676)),
           const SizedBox(width: 8),
-          _StatCard(label: 'Completed', value: completed, color: const Color(0xFFE040FB)),
+          _StatCard(
+              label: l10n.completed,
+              value: completed,
+              color: const Color(0xFFE040FB)),
         ],
       ),
     );
@@ -104,9 +129,11 @@ class _DealsScreenState extends ConsumerState<DealsScreen> with SingleTickerProv
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.receipt_long_rounded, size: 64, color: Colors.white24),
+            const Icon(Icons.receipt_long_rounded,
+                size: 64, color: Colors.white24),
             const SizedBox(height: 16),
-            Text(emptyMessage, style: const TextStyle(color: Colors.white54, fontSize: 16)),
+            Text(emptyMessage,
+                style: const TextStyle(color: Colors.white54, fontSize: 16)),
           ],
         ),
       );
@@ -132,7 +159,8 @@ class _StatCard extends StatelessWidget {
   final int value;
   final Color color;
 
-  const _StatCard({required this.label, required this.value, required this.color});
+  const _StatCard(
+      {required this.label, required this.value, required this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -148,7 +176,8 @@ class _StatCard extends StatelessWidget {
           children: [
             Text(
               value.toString(),
-              style: TextStyle(color: color, fontSize: 20, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                  color: color, fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
             Text(

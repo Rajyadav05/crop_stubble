@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/pricing_estimation_model.dart';
-
+import '../core/localization/localization_helper.dart';
+import '../utils/currency_formatter.dart';
 class PricingBreakdownCard extends StatelessWidget {
   final PricingEstimation estimation;
   final VoidCallback onSave;
@@ -36,9 +37,9 @@ class PricingBreakdownCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                'EARNINGS ESTIMATION',
-                style: TextStyle(
+              Text(
+                context.l10n.earningsEstimation,
+                style: const TextStyle(
                   color: Color(0xFF00E676),
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
@@ -48,7 +49,7 @@ class PricingBreakdownCard extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                '₹${estimation.farmerEarnings.toStringAsFixed(0)}',
+                CurrencyFormatter.format(estimation.farmerEarnings),
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 48,
@@ -56,9 +57,9 @@ class PricingBreakdownCard extends StatelessWidget {
                 ),
                 textAlign: TextAlign.center,
               ),
-              const Text(
-                'Net Farmer Payout',
-                style: TextStyle(color: Colors.white54, fontSize: 14),
+              Text(
+                context.l10n.netFarmerPayout,
+                style: const TextStyle(color: Colors.white54, fontSize: 14),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 12),
@@ -69,7 +70,7 @@ class PricingBreakdownCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
-                  '✅ Weight: ${estimation.estimatedTonnes.toStringAsFixed(1)} tonnes',
+                  '✅ ${context.l10n.weightTonnes(estimation.estimatedTonnes.toStringAsFixed(1))}',
                   style: const TextStyle(
                     color: Color(0xFF69F0AE),
                     fontSize: 14,
@@ -82,25 +83,25 @@ class PricingBreakdownCard extends StatelessWidget {
               const Divider(color: Colors.white12),
               const SizedBox(height: 24),
               
-              _buildRow('Base Rate', '₹${estimation.biomassRate.toStringAsFixed(0)} / t'),
-              _buildRow('Estimated Weight', '${estimation.estimatedTonnes.toStringAsFixed(1)} tonnes', color: const Color(0xFF69F0AE)),
-              _buildRow('Gross Value', '₹${(estimation.biomassRate * estimation.estimatedTonnes).toStringAsFixed(0)}'),
+              _buildRow(context.l10n.baseRate, '${CurrencyFormatter.format(estimation.biomassRate)} / t'),
+              _buildRow(context.l10n.estimatedWeight, '${estimation.estimatedTonnes.toStringAsFixed(1)} tonnes', color: const Color(0xFF69F0AE)),
+              _buildRow(context.l10n.grossValue, CurrencyFormatter.format(estimation.biomassRate * estimation.estimatedTonnes)),
               
               const SizedBox(height: 16),
-              _buildRow('Handling Cost', '- ₹${estimation.handlingCost.toStringAsFixed(0)}', isNegative: true),
+              _buildRow(context.l10n.handlingCost, '- ${CurrencyFormatter.format(estimation.handlingCost)}', isNegative: true),
               
               const SizedBox(height: 24),
               const Divider(color: Colors.white12),
               const SizedBox(height: 24),
               
-              const Text(
-                'INDUSTRY COST BREAKDOWN',
-                style: TextStyle(color: Colors.white38, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1),
+              Text(
+                context.l10n.industryCostBreakdown,
+                style: const TextStyle(color: Colors.white38, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1),
               ),
               const SizedBox(height: 12),
-              _buildRow('Biomass Payout', '₹${estimation.farmerEarnings.toStringAsFixed(0)}'),
-              _buildRow('Transport (${estimation.distanceKm.toStringAsFixed(1)}km)', '₹${estimation.transportCost.toStringAsFixed(0)}'),
-              _buildRow('Platform Fee (3%)', '₹${estimation.platformFee.toStringAsFixed(0)}'),
+              _buildRow(context.l10n.biomassPayout, CurrencyFormatter.format(estimation.farmerEarnings)),
+              _buildRow(context.l10n.transport(estimation.distanceKm.toStringAsFixed(1)), CurrencyFormatter.format(estimation.transportCost)),
+              _buildRow(context.l10n.platformFee, CurrencyFormatter.format(estimation.platformFee)),
               
               const SizedBox(height: 16),
               Container(
@@ -110,8 +111,8 @@ class PricingBreakdownCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: _buildRow(
-                  'Total Industry Cost', 
-                  '₹${estimation.industryTotalCost.toStringAsFixed(0)}',
+                  context.l10n.totalIndustryCost, 
+                  CurrencyFormatter.format(estimation.industryTotalCost),
                   isBold: true,
                   color: Colors.white,
                 ),
@@ -126,7 +127,7 @@ class PricingBreakdownCard extends StatelessWidget {
           child: OutlinedButton.icon(
             onPressed: onSave,
             icon: const Icon(Icons.history_rounded),
-            label: const Text('Save to My History'),
+            label: Text(context.l10n.saveToMyHistory),
             style: OutlinedButton.styleFrom(
               foregroundColor: const Color(0xFF69F0AE),
               side: const BorderSide(color: Color(0xFF69F0AE)),

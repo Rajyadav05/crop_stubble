@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:crop_stubble/l10n/app_localizations.dart';
+import '../../core/localization/localization_helper.dart';
 
 import '../../models/listing_model.dart';
 import '../../models/order_model.dart';
@@ -10,6 +12,7 @@ import '../../providers/listing_management_provider.dart';
 import '../../providers/listing_provider.dart';
 import '../../providers/order_provider.dart';
 import '../../widgets/listings/listing_status_chip.dart';
+import '../../utils/currency_formatter.dart';
 
 class ListingDetailsScreen extends ConsumerWidget {
   final ListingModel listing;
@@ -18,14 +21,17 @@ class ListingDetailsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final listingsAsync = ref.watch(filteredSortedListingsProvider);
     final currentListing = listingsAsync.value?.firstWhere(
-      (l) => l.id == listing.id,
-      orElse: () => listing,
-    ) ?? listing;
+          (l) => l.id == listing.id,
+          orElse: () => listing,
+        ) ??
+        listing;
 
     final actionState = ref.watch(listingActionProvider);
-    final canEdit = currentListing.status != ListingStatus.sold && currentListing.status != ListingStatus.deleted;
+    final canEdit = currentListing.status != ListingStatus.sold &&
+        currentListing.status != ListingStatus.deleted;
     final isPaused = currentListing.status == ListingStatus.paused;
     final isSold = currentListing.status == ListingStatus.sold;
     final isRejected = currentListing.status == ListingStatus.rejected;
@@ -33,13 +39,15 @@ class ListingDetailsScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: const Color(0xFF0d0d0d),
       appBar: AppBar(
-        title: const Text('Listing Details', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(l10n.listingDetails,
+            style: const TextStyle(fontWeight: FontWeight.bold)),
         actions: [
           if (canEdit && !isPaused)
             IconButton(
               icon: const Icon(Icons.edit_rounded, color: Colors.white),
-              onPressed: () => context.push('/edit-listing', extra: currentListing),
-              tooltip: 'Edit Listing',
+              onPressed: () =>
+                  context.push('/edit-listing', extra: currentListing),
+              tooltip: l10n.editListing,
             ),
         ],
       ),
@@ -65,13 +73,18 @@ class ListingDetailsScreen extends ConsumerWidget {
                               children: [
                                 Text(
                                   currentListing.cropType,
-                                  style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
+                                  style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.bold),
                                 ),
-                                if (currentListing.biomassType != null && currentListing.biomassType!.isNotEmpty) ...[
+                                if (currentListing.biomassType != null &&
+                                    currentListing.biomassType!.isNotEmpty) ...[
                                   const SizedBox(height: 4),
                                   Text(
                                     currentListing.biomassType!,
-                                    style: const TextStyle(color: Colors.white54, fontSize: 14),
+                                    style: const TextStyle(
+                                        color: Colors.white54, fontSize: 14),
                                   ),
                                 ]
                               ],
@@ -81,57 +94,55 @@ class ListingDetailsScreen extends ConsumerWidget {
                         ],
                       ),
                       const SizedBox(height: 24),
-                      
-                      _buildSummaryCard(currentListing),
+                      _buildSummaryCard(currentListing, l10n),
                       const SizedBox(height: 24),
-
-                      _buildAIInsightCard(currentListing),
+                      _buildAIInsightCard(currentListing, l10n),
                       const SizedBox(height: 24),
-
-                      _buildDetailsGrid(currentListing),
+                      _buildDetailsGrid(currentListing, l10n),
                       const SizedBox(height: 24),
-
-                      _buildBuyerInterestSection(ref, currentListing.id),
+                      _buildBuyerInterestSection(ref, currentListing.id, l10n),
                       const SizedBox(height: 32),
-                      
-                      // Actions
                       if (canEdit && !isPaused)
                         _buildActionButton(
                           context: context,
                           ref: ref,
-                          label: 'Pause Listing',
+                          label: l10n.pauseListing,
                           icon: Icons.pause_circle_outline,
                           color: Colors.orangeAccent,
-                          onTap: () => _handlePause(context, ref, currentListing.id),
+                          onTap: () =>
+                              _handlePause(context, ref, currentListing.id),
                         ),
                       if (isPaused)
                         _buildActionButton(
                           context: context,
                           ref: ref,
-                          label: 'Resume Listing',
+                          label: l10n.resumeListing,
                           icon: Icons.play_circle_outline,
                           color: const Color(0xFF00E676),
-                          onTap: () => _handleResume(context, ref, currentListing.id),
+                          onTap: () =>
+                              _handleResume(context, ref, currentListing.id),
                         ),
                       if (isSold || isRejected)
                         _buildActionButton(
                           context: context,
                           ref: ref,
-                          label: 'Relist',
+                          label: l10n.relist,
                           icon: Icons.refresh_rounded,
                           color: const Color(0xFF40C4FF),
-                          onTap: () => _handleRelist(context, ref, currentListing),
+                          onTap: () =>
+                              _handleRelist(context, ref, currentListing),
                         ),
                       if (currentListing.status != ListingStatus.deleted) ...[
                         const SizedBox(height: 12),
                         _buildActionButton(
                           context: context,
                           ref: ref,
-                          label: 'Delete Listing',
+                          label: l10n.deleteListing,
                           icon: Icons.delete_outline,
                           color: Colors.redAccent,
                           isOutlined: true,
-                          onTap: () => _handleDelete(context, ref, currentListing.id),
+                          onTap: () =>
+                              _handleDelete(context, ref, currentListing.id),
                         ),
                       ],
                     ],
@@ -154,7 +165,7 @@ class ListingDetailsScreen extends ConsumerWidget {
 
   Widget _buildImagesCarousel(WidgetRef ref, String listingId) {
     final imagesAsync = ref.watch(listingImagesProvider(listingId));
-    
+
     return imagesAsync.when(
       data: (images) {
         if (images.isEmpty) {
@@ -163,7 +174,8 @@ class ListingDetailsScreen extends ConsumerWidget {
             width: double.infinity,
             color: const Color(0xFF1a1a1a),
             child: const Center(
-              child: Icon(Icons.image_not_supported_rounded, color: Colors.white24, size: 64),
+              child: Icon(Icons.image_not_supported_rounded,
+                  color: Colors.white24, size: 64),
             ),
           );
         }
@@ -193,14 +205,16 @@ class ListingDetailsScreen extends ConsumerWidget {
                     bottom: 16,
                     right: 20,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
                         color: Colors.black54,
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Text(
                         '${index + 1} / ${images.length}',
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                            color: Colors.white, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ),
@@ -214,7 +228,8 @@ class ListingDetailsScreen extends ConsumerWidget {
         height: 250,
         width: double.infinity,
         color: const Color(0xFF1a1a1a),
-        child: const Center(child: CircularProgressIndicator(color: Color(0xFF00E676))),
+        child: const Center(
+            child: CircularProgressIndicator(color: Color(0xFF00E676))),
       ),
       error: (_, __) => Container(
         height: 250,
@@ -225,7 +240,7 @@ class ListingDetailsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildSummaryCard(ListingModel listing) {
+  Widget _buildSummaryCard(ListingModel listing, AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -248,8 +263,10 @@ class ListingDetailsScreen extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildCardStat('Expected Price', '₹${listing.expectedPrice.toStringAsFixed(0)}'),
-              _buildCardStat('Quantity', '${listing.residueQuantity.toStringAsFixed(1)} T'),
+              _buildCardStat(l10n.expectedPayout,
+                  CurrencyFormatter.format(listing.expectedPrice)),
+              _buildCardStat(l10n.quantityLabel ?? 'Quantity',
+                  '${listing.residueQuantity.toStringAsFixed(1)} T'),
             ],
           ),
         ],
@@ -261,23 +278,29 @@ class ListingDetailsScreen extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+        Text(label,
+            style: const TextStyle(color: Colors.white70, fontSize: 13)),
         const SizedBox(height: 4),
-        Text(value, style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
+        Text(value,
+            style: const TextStyle(
+                color: Colors.white,
+                fontSize: 24,
+                fontWeight: FontWeight.bold)),
       ],
     );
   }
 
-  Widget _buildAIInsightCard(ListingModel listing) {
+  Widget _buildAIInsightCard(ListingModel listing, AppLocalizations l10n) {
     final diff = listing.expectedPrice - listing.estimatedMarketPrice;
     final isGoodDeal = diff <= 0;
-    
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: const Color(0xFF1a1a1a),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF69F0AE).withValues(alpha: 0.3)),
+        border:
+            Border.all(color: const Color(0xFF69F0AE).withValues(alpha: 0.3)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -288,23 +311,36 @@ class ListingDetailsScreen extends ConsumerWidget {
               color: const Color(0xFF69F0AE).withValues(alpha: 0.2),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.auto_awesome, color: Color(0xFF69F0AE), size: 24),
+            child: const Icon(Icons.auto_awesome,
+                color: Color(0xFF69F0AE), size: 24),
           ),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('AI Pricing Insight', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                Text(l10n.aiPricingInsight,
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold)),
                 const SizedBox(height: 6),
                 Text(
-                  isGoodDeal 
-                    ? 'Your price is highly competitive. Expect faster buyer interest and logistics assignment.'
-                    : 'Your expected price is slightly above current market average. It may take longer to find a buyer.',
-                  style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
+                  isGoodDeal
+                      ? l10n.yourPriceIsHighlyCompetitive
+                      : l10n
+                          .yourExpectedPriceIsSlightlyAboveCurrentMarketAverage,
+                  style: const TextStyle(
+                      color: Colors.white70, fontSize: 13, height: 1.4),
                 ),
                 const SizedBox(height: 8),
-                Text('Market Avg: ₹${listing.estimatedMarketPrice.toStringAsFixed(0)}', style: const TextStyle(color: Color(0xFF69F0AE), fontSize: 12, fontWeight: FontWeight.bold)),
+                Text(
+                    l10n.marketAvgValue(
+                        CurrencyFormatter.format(listing.estimatedMarketPrice)),
+                    style: const TextStyle(
+                        color: Color(0xFF69F0AE),
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold)),
               ],
             ),
           ),
@@ -313,11 +349,15 @@ class ListingDetailsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildDetailsGrid(ListingModel listing) {
+  Widget _buildDetailsGrid(ListingModel listing, AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Listing Details', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+        Text(l10n.listingDetails,
+            style: const TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold)),
         const SizedBox(height: 16),
         Container(
           padding: const EdgeInsets.all(16),
@@ -328,16 +368,33 @@ class ListingDetailsScreen extends ConsumerWidget {
           ),
           child: Column(
             children: [
-              _buildDetailRow(Icons.water_drop_outlined, 'Moisture Level', listing.moistureLevel != null ? '${listing.moistureLevel}%' : 'N/A'),
+              _buildDetailRow(
+                  Icons.water_drop_outlined,
+                  l10n.moistureLevel,
+                  listing.moistureLevel != null
+                      ? '${listing.moistureLevel}%'
+                      : l10n.na),
               const Divider(color: Colors.white12, height: 24),
-              _buildDetailRow(Icons.agriculture_outlined, 'Harvest Date', listing.harvestDate != null ? DateFormat.yMMMd().format(listing.harvestDate!) : 'N/A'),
+              _buildDetailRow(
+                  Icons.agriculture_outlined,
+                  l10n.harvestDate,
+                  listing.harvestDate != null
+                      ? DateFormat.yMMMd().format(listing.harvestDate!)
+                      : l10n.na),
               const Divider(color: Colors.white12, height: 24),
-              _buildDetailRow(Icons.calendar_today_outlined, 'Pickup Date', listing.pickupDate != null ? DateFormat.yMMMd().format(listing.pickupDate!) : 'Not set'),
+              _buildDetailRow(
+                  Icons.calendar_today_outlined,
+                  l10n.pickupDate,
+                  listing.pickupDate != null
+                      ? DateFormat.yMMMd().format(listing.pickupDate!)
+                      : l10n.notSet),
               const Divider(color: Colors.white12, height: 24),
-              _buildDetailRow(Icons.warehouse_outlined, 'Storage Available', listing.storageAvailability ? 'Yes' : 'No'),
+              _buildDetailRow(Icons.warehouse_outlined, l10n.storageAvailable,
+                  listing.storageAvailability ? l10n.yes : l10n.no),
               if (listing.notes != null && listing.notes!.isNotEmpty) ...[
                 const Divider(color: Colors.white12, height: 24),
-                _buildDetailRow(Icons.notes_rounded, 'Notes', listing.notes!),
+                _buildDetailRow(
+                    Icons.notes_rounded, l10n.notes, listing.notes!),
               ],
             ],
           ),
@@ -356,9 +413,14 @@ class ListingDetailsScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: const TextStyle(color: Colors.white54, fontSize: 13)),
+              Text(label,
+                  style: const TextStyle(color: Colors.white54, fontSize: 13)),
               const SizedBox(height: 2),
-              Text(value, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500)),
+              Text(value,
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500)),
             ],
           ),
         ),
@@ -366,19 +428,25 @@ class ListingDetailsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildBuyerInterestSection(WidgetRef ref, String listingId) {
+  Widget _buildBuyerInterestSection(
+      WidgetRef ref, String listingId, AppLocalizations l10n) {
     // In a real app, this would watch a specific provider for active negotiations or orders
     // For now we simulate that by reading the farmerOrdersProvider and filtering by listingId.
     final ordersAsync = ref.watch(farmerOrdersProvider);
-    
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Real-time Buyer Activity', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+        Text(l10n.realTimeBuyerActivity,
+            style: const TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold)),
         const SizedBox(height: 16),
         ordersAsync.when(
           data: (orders) {
-            final listingOrders = orders.where((o) => o.listingId == listingId).toList();
+            final listingOrders =
+                orders.where((o) => o.listingId == listingId).toList();
             if (listingOrders.isEmpty) {
               return Container(
                 padding: const EdgeInsets.all(20),
@@ -387,18 +455,21 @@ class ListingDetailsScreen extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: Colors.white12),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
-                    Icon(Icons.visibility_outlined, color: Colors.white38),
-                    SizedBox(width: 16),
+                    const Icon(Icons.visibility_outlined,
+                        color: Colors.white38),
+                    const SizedBox(width: 16),
                     Expanded(
-                      child: Text('Your listing is live. We will notify you the moment a factory makes a request.', style: TextStyle(color: Colors.white54, fontSize: 13)),
+                      child: Text(l10n.yourListingIsLive,
+                          style: const TextStyle(
+                              color: Colors.white54, fontSize: 13)),
                     ),
                   ],
                 ),
               );
             }
-            
+
             return ListView.separated(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
@@ -411,19 +482,26 @@ class ListingDetailsScreen extends ConsumerWidget {
                   decoration: BoxDecoration(
                     color: const Color(0xFF40C4FF).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFF40C4FF).withValues(alpha: 0.3)),
+                    border: Border.all(
+                        color: const Color(0xFF40C4FF).withValues(alpha: 0.3)),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.request_page_rounded, color: Color(0xFF40C4FF)),
+                      const Icon(Icons.request_page_rounded,
+                          color: Color(0xFF40C4FF)),
                       const SizedBox(width: 16),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('Buyer Request Received', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                            Text(l10n.buyerRequestReceived('1').replaceAll('1 ', ''), // Remove the count part since it's just 'Buyer request received'
+                                style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold)),
                             const SizedBox(height: 2),
-                            Text('Status: ${order.status.displayName}', style: const TextStyle(color: Color(0xFF40C4FF), fontSize: 12)),
+                            Text('${l10n.statusLabel}: ${order.status.displayName}',
+                                style: const TextStyle(
+                                    color: Color(0xFF40C4FF), fontSize: 12)),
                           ],
                         ),
                       ),
@@ -432,9 +510,10 @@ class ListingDetailsScreen extends ConsumerWidget {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF40C4FF),
                           foregroundColor: Colors.black,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8)),
                         ),
-                        child: const Text('View Deal'),
+                        child: Text(l10n.viewDeal),
                       ),
                     ],
                   ),
@@ -442,8 +521,10 @@ class ListingDetailsScreen extends ConsumerWidget {
               },
             );
           },
-          loading: () => const Center(child: CircularProgressIndicator(color: Color(0xFF00E676))),
-          error: (_, __) => const Text('Failed to load activity', style: TextStyle(color: Colors.redAccent)),
+          loading: () => const Center(
+              child: CircularProgressIndicator(color: Color(0xFF00E676))),
+          error: (_, __) => Text(l10n.failedToLoadActivity,
+              style: const TextStyle(color: Colors.redAccent)),
         ),
       ],
     );
@@ -462,19 +543,23 @@ class ListingDetailsScreen extends ConsumerWidget {
       return OutlinedButton.icon(
         onPressed: onTap,
         icon: Icon(icon, color: color),
-        label: Text(label, style: TextStyle(color: color, fontWeight: FontWeight.bold)),
+        label: Text(label,
+            style: TextStyle(color: color, fontWeight: FontWeight.bold)),
         style: OutlinedButton.styleFrom(
           side: BorderSide(color: color.withValues(alpha: 0.5)),
           padding: const EdgeInsets.symmetric(vertical: 16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
       );
     }
-    
+
     return ElevatedButton.icon(
       onPressed: onTap,
       icon: Icon(icon, color: Colors.black87),
-      label: Text(label, style: const TextStyle(color: Colors.black87, fontWeight: FontWeight.bold)),
+      label: Text(label,
+          style: const TextStyle(
+              color: Colors.black87, fontWeight: FontWeight.bold)),
       style: ElevatedButton.styleFrom(
         backgroundColor: color,
         padding: const EdgeInsets.symmetric(vertical: 16),
@@ -484,65 +569,97 @@ class ListingDetailsScreen extends ConsumerWidget {
   }
 
   // Action implementations
-  Future<void> _handlePause(BuildContext context, WidgetRef ref, String id) async {
-    final success = await ref.read(listingActionProvider.notifier).pauseListing(id);
-    if (success && context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Listing paused')));
+  Future<void> _handlePause(
+      BuildContext context, WidgetRef ref, String id) async {
+    final success =
+        await ref.read(listingActionProvider.notifier).pauseListing(id);
+    if (success && context.mounted)
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(context.l10n.listingPaused)));
   }
 
-  Future<void> _handleResume(BuildContext context, WidgetRef ref, String id) async {
-    final success = await ref.read(listingActionProvider.notifier).resumeListing(id);
-    if (success && context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Listing resumed')));
+  Future<void> _handleResume(
+      BuildContext context, WidgetRef ref, String id) async {
+    final success =
+        await ref.read(listingActionProvider.notifier).resumeListing(id);
+    if (success && context.mounted)
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(context.l10n.listingResumed)));
   }
 
-  Future<void> _handleDelete(BuildContext context, WidgetRef ref, String id) async {
+  Future<void> _handleDelete(
+      BuildContext context, WidgetRef ref, String id) async {
+    final loc = context.l10n;
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: const Color(0xFF1a1a1a),
-        title: const Text('Delete Listing', style: TextStyle(color: Colors.white)),
-        content: const Text('Are you sure you want to delete this listing?', style: TextStyle(color: Colors.white70)),
+        title: Text(loc.deleteListing,
+            style: const TextStyle(color: Colors.white)),
+        content: Text(loc.confirmDeleteListingMessage,
+            style: const TextStyle(color: Colors.white70)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel', style: TextStyle(color: Colors.white54))),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Delete', style: TextStyle(color: Colors.redAccent))),
+          TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(loc.cancel,
+                  style: const TextStyle(color: Colors.white54))),
+          TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(loc.delete,
+                  style: const TextStyle(color: Colors.redAccent))),
         ],
       ),
     );
 
     if (confirm == true) {
-      final success = await ref.read(listingActionProvider.notifier).softDeleteListing(id);
+      final success =
+          await ref.read(listingActionProvider.notifier).softDeleteListing(id);
       if (success && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Listing deleted')));
-        context.pop(); 
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(context.l10n.listingDeleted)));
+        context.pop();
       }
     }
   }
 
-  Future<void> _handleRelist(BuildContext context, WidgetRef ref, ListingModel listing) async {
+  Future<void> _handleRelist(
+      BuildContext context, WidgetRef ref, ListingModel listing) async {
     double newPrice = listing.expectedPrice;
-    
+
+    final loc = context.l10n;
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) {
         return AlertDialog(
           backgroundColor: const Color(0xFF1a1a1a),
-          title: const Text('Relist Item', style: TextStyle(color: Colors.white)),
+          title:
+              Text(loc.relistItem, style: const TextStyle(color: Colors.white)),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('A new listing will be created.', style: TextStyle(color: Colors.white70)),
+              Text(loc.relistWillCreateNewListing,
+                  style: const TextStyle(color: Colors.white70)),
               const SizedBox(height: 16),
               TextField(
                 keyboardType: TextInputType.number,
                 style: const TextStyle(color: Colors.white),
-                decoration: const InputDecoration(labelText: 'Expected Price', labelStyle: TextStyle(color: Colors.white54)),
+                decoration: InputDecoration(
+                    labelText: loc.expectedPrice,
+                    labelStyle: const TextStyle(color: Colors.white54)),
                 controller: TextEditingController(text: newPrice.toString()),
                 onChanged: (v) => newPrice = double.tryParse(v) ?? newPrice,
               ),
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel', style: TextStyle(color: Colors.white54))),
-            TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Relist', style: TextStyle(color: Color(0xFF00E676)))),
+            TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text(loc.cancel,
+                    style: const TextStyle(color: Colors.white54))),
+            TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: Text(loc.relist,
+                    style: const TextStyle(color: Color(0xFF00E676)))),
           ],
         );
       },
@@ -555,9 +672,11 @@ class ListingDetailsScreen extends ConsumerWidget {
         pickupDate: DateTime.now().add(const Duration(days: 7)),
         notes: listing.notes ?? '',
       );
-      final success = await ref.read(listingActionProvider.notifier).relistListing(data);
+      final success =
+          await ref.read(listingActionProvider.notifier).relistListing(data);
       if (success && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Successfully relisted!')));
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(context.l10n.successfullyRelisted)));
         context.pop();
       }
     }

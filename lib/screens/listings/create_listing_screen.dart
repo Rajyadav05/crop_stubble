@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../core/localization/localization_helper.dart';
 import '../../providers/fields_provider.dart';
 import '../../providers/listing_wizard_provider.dart';
 import '../../widgets/listings/image_uploader_widget.dart';
 import '../../utils/app_constants.dart';
 import '../map_screen.dart';
+import '../../utils/currency_formatter.dart';
 
 class CreateListingScreen extends ConsumerStatefulWidget {
   const CreateListingScreen({super.key});
@@ -49,23 +51,24 @@ class _CreateListingScreenState extends ConsumerState<CreateListingScreen> {
     if (success && mounted) {
       context.go('/dashboard');
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('Listing published successfully!',
-                style: TextStyle(color: Colors.white)),
-            backgroundColor: Color(0xFF2E7D32)),
+        SnackBar(
+            content: Text(context.l10n.listingPublishedSuccessfully,
+                style: const TextStyle(color: Colors.white)),
+            backgroundColor: const Color(0xFF2E7D32)),
       );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final state = ref.watch(listingWizardProvider);
 
     return Scaffold(
       backgroundColor: const Color(0xFF0d0d0d),
       appBar: AppBar(
-        title: const Text('Create Listing',
-            style: TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(l10n.createListing,
+            style: const TextStyle(fontWeight: FontWeight.bold)),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => _prevStep(state.currentStep),
@@ -134,6 +137,7 @@ class _Step1CropDetailsState extends ConsumerState<_Step1CropDetails> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final fieldsAsync = ref.watch(farmerFieldsProvider);
     final state = ref.watch(listingWizardProvider);
 
@@ -142,14 +146,14 @@ class _Step1CropDetailsState extends ConsumerState<_Step1CropDetails> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text('Crop & Biomass Details',
-              style: TextStyle(
+          Text(l10n.cropBiomassDetails,
+              style: const TextStyle(
                   color: Colors.white,
                   fontSize: 24,
                   fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
-          const Text('Select the field and specify the type of residue.',
-              style: TextStyle(color: Colors.white54, fontSize: 14)),
+          Text(l10n.selectFieldAndResidueType,
+              style: const TextStyle(color: Colors.white54, fontSize: 14)),
           const SizedBox(height: 32),
           fieldsAsync.when(
             loading: () => const Center(child: CircularProgressIndicator()),
@@ -163,8 +167,8 @@ class _Step1CropDetailsState extends ConsumerState<_Step1CropDetails> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Error Loading Fields:',
-                      style: TextStyle(
+                  Text(l10n.errorLoadingFields,
+                      style: const TextStyle(
                           color: Colors.redAccent,
                           fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
@@ -184,20 +188,19 @@ class _Step1CropDetailsState extends ConsumerState<_Step1CropDetails> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('No Fields Found',
-                          style: TextStyle(
+                      Text(l10n.noFieldsFound,
+                          style: const TextStyle(
                               color: Colors.orange,
                               fontWeight: FontWeight.bold,
                               fontSize: 16)),
                       const SizedBox(height: 8),
-                      const Text(
-                          'You haven\'t created any fields yet. Create a field first to start listing biomass.',
-                          style: TextStyle(color: Colors.white70)),
+                      Text(l10n.noFieldsFoundDescription,
+                          style: const TextStyle(color: Colors.white70)),
                       const SizedBox(height: 12),
                       ElevatedButton.icon(
                         onPressed: () => context.go('/home'),
                         icon: const Icon(Icons.add),
-                        label: const Text('Create Your First Field'),
+                        label: Text(l10n.createYourFirstField),
                       ),
                     ],
                   ),
@@ -209,7 +212,7 @@ class _Step1CropDetailsState extends ConsumerState<_Step1CropDetails> {
                   _buildDropdown(
                     value: state.selectedField,
                     items: fields,
-                    hint: 'Select Field Location',
+                    hint: l10n.selectFieldLocation,
                     onChanged: (f) => ref
                         .read(listingWizardProvider.notifier)
                         .updateCropDetails(field: f),
@@ -229,9 +232,9 @@ class _Step1CropDetailsState extends ConsumerState<_Step1CropDetails> {
                       },
                       icon: const Icon(Icons.add_location_alt_rounded,
                           color: Color(0xFF00E676), size: 18),
-                      label: const Text(
-                        '+ Map New Field',
-                        style: TextStyle(
+                      label: Text(
+                        l10n.mapNewField,
+                        style: const TextStyle(
                           color: Color(0xFF00E676),
                           fontWeight: FontWeight.bold,
                         ),
@@ -246,7 +249,7 @@ class _Step1CropDetailsState extends ConsumerState<_Step1CropDetails> {
           _buildDropdown<String>(
             value: state.cropType.isEmpty ? null : state.cropType,
             items: AppConstants.biomassRates.keys.toList(),
-            hint: 'Select Crop Type',
+            hint: l10n.selectCropType,
             onChanged: (c) => ref
                 .read(listingWizardProvider.notifier)
                 .updateCropDetails(cropType: c),
@@ -254,8 +257,9 @@ class _Step1CropDetailsState extends ConsumerState<_Step1CropDetails> {
           ),
           const SizedBox(height: 20),
           _buildDatePicker(
-            label: 'Harvest Date',
+            label: l10n.harvestDate,
             value: state.harvestDate,
+            emptyValueLabel: l10n.selectDate,
             onTap: () async {
               final date = await showDatePicker(
                 context: context,
@@ -272,12 +276,11 @@ class _Step1CropDetailsState extends ConsumerState<_Step1CropDetails> {
           ),
           const SizedBox(height: 40),
           ElevatedButton(
-            onPressed:
-                state.selectedField != null && state.cropType.isNotEmpty
-                    ? widget.onNext
-                    : null,
+            onPressed: state.selectedField != null && state.cropType.isNotEmpty
+                ? widget.onNext
+                : null,
             style: _primaryButtonStyle(),
-            child: const Text('Next: Images & Quantity'),
+            child: Text(l10n.nextImagesAndQuantity),
           ),
         ],
       ),
@@ -299,6 +302,7 @@ class _Step2ImagesQuantity extends ConsumerStatefulWidget {
 class _Step2ImagesQuantityState extends ConsumerState<_Step2ImagesQuantity> {
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final state = ref.watch(listingWizardProvider);
 
     return SingleChildScrollView(
@@ -306,14 +310,14 @@ class _Step2ImagesQuantityState extends ConsumerState<_Step2ImagesQuantity> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text('Quantity & Visuals',
-              style: TextStyle(
+          Text(l10n.quantityAndVisuals,
+              style: const TextStyle(
                   color: Colors.white,
                   fontSize: 24,
                   fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
-          const Text('Upload clear photos of the bundled or loose residue.',
-              style: TextStyle(color: Colors.white54, fontSize: 14)),
+          Text(l10n.uploadClearPhotos,
+              style: const TextStyle(color: Colors.white54, fontSize: 14)),
           const SizedBox(height: 32),
           Container(
             padding: const EdgeInsets.all(16),
@@ -325,34 +329,39 @@ class _Step2ImagesQuantityState extends ConsumerState<_Step2ImagesQuantity> {
             ),
             child: Column(
               children: [
-                const Row(
+                Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.monitor_weight_outlined,
+                    const Icon(Icons.monitor_weight_outlined,
                         color: Color(0xFF00E676), size: 20),
-                    SizedBox(width: 8),
-                    Text('Estimated Residue Quantity',
-                        style: TextStyle(
-                            color: Color(0xFF00E676),
-                            fontWeight: FontWeight.bold)),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(l10n.estimatedResidueQuantity,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                              color: Color(0xFF00E676),
+                              fontWeight: FontWeight.bold)),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 12),
-                Text('~ ${state.residueQuantity.toStringAsFixed(1)} Tonnes',
+                Text(
+                    l10n.estimatedResidueValue(
+                        state.residueQuantity.toStringAsFixed(1)),
                     style: const TextStyle(
                         color: Colors.white,
                         fontSize: 32,
                         fontWeight: FontWeight.bold)),
                 const SizedBox(height: 4),
-                const Text('(Auto-calculated based on field area)',
-                    style: TextStyle(color: Colors.white54, fontSize: 12),
+                Text(l10n.autoCalculatedBasedOnFieldArea,
+                    style: const TextStyle(color: Colors.white54, fontSize: 12),
                     textAlign: TextAlign.center),
               ],
             ),
           ),
           const SizedBox(height: 32),
-          const Text('Upload Images',
-              style: TextStyle(
+          Text(l10n.uploadImages,
+              style: const TextStyle(
                   color: Colors.white70,
                   fontSize: 14,
                   fontWeight: FontWeight.bold)),
@@ -370,7 +379,7 @@ class _Step2ImagesQuantityState extends ConsumerState<_Step2ImagesQuantity> {
                 ? widget.onNext
                 : null,
             style: _primaryButtonStyle(),
-            child: const Text('Next: AI Pricing & Logistics'),
+            child: Text(l10n.nextAiPricingLogistics),
           ),
         ],
       ),
@@ -406,6 +415,7 @@ class _Step3PricingLogisticsState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final state = ref.watch(listingWizardProvider);
     // Simulate AI suggestion calculation based on quantity
     final aiSuggestedPrice =
@@ -416,14 +426,14 @@ class _Step3PricingLogisticsState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text('Pricing & Logistics',
-              style: TextStyle(
+          Text(l10n.pricingAndLogistics,
+              style: const TextStyle(
                   color: Colors.white,
                   fontSize: 24,
                   fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
-          const Text('Set your expected price and pickup preferences.',
-              style: TextStyle(color: Colors.white54, fontSize: 14)),
+          Text(l10n.setExpectedPriceAndPickupPreferences,
+              style: const TextStyle(color: Colors.white54, fontSize: 14)),
           const SizedBox(height: 32),
           Container(
             padding: const EdgeInsets.all(16),
@@ -435,26 +445,28 @@ class _Step3PricingLogisticsState
             ),
             child: Column(
               children: [
-                const Row(
+                Row(
                   children: [
-                    Icon(Icons.auto_awesome,
+                    const Icon(Icons.auto_awesome,
                         color: Color(0xFF69F0AE), size: 20),
-                    SizedBox(width: 8),
-                    Text('AI Price Suggestion',
-                        style: TextStyle(
-                            color: Color(0xFF69F0AE),
-                            fontWeight: FontWeight.bold)),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(l10n.aiPriceSuggestion,
+                          style: const TextStyle(
+                              color: Color(0xFF69F0AE),
+                              fontWeight: FontWeight.bold)),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 12),
-                Text('₹${aiSuggestedPrice.toStringAsFixed(0)}',
+                Text(l10n.aiPriceValue(aiSuggestedPrice.toStringAsFixed(0)),
                     style: const TextStyle(
                         color: Colors.white,
                         fontSize: 32,
                         fontWeight: FontWeight.bold)),
                 const SizedBox(height: 4),
-                const Text('Based on current market demand in your district',
-                    style: TextStyle(color: Colors.white54, fontSize: 12),
+                Text(l10n.basedOnCurrentMarketDemand,
+                    style: const TextStyle(color: Colors.white54, fontSize: 12),
                     textAlign: TextAlign.center),
               ],
             ),
@@ -462,7 +474,7 @@ class _Step3PricingLogisticsState
           const SizedBox(height: 24),
           _buildTextField(
             controller: _priceController,
-            label: 'Your Expected Price (Total ₹)',
+            label: l10n.yourExpectedPriceTotal,
             keyboardType: TextInputType.number,
             onChanged: (v) => ref
                 .read(listingWizardProvider.notifier)
@@ -470,8 +482,9 @@ class _Step3PricingLogisticsState
           ),
           const SizedBox(height: 20),
           _buildDatePicker(
-            label: 'Available for Pickup From',
+            label: l10n.availableForPickupFrom,
             value: state.pickupDate,
+            emptyValueLabel: l10n.selectDate,
             onTap: () async {
               final date = await showDatePicker(
                 context: context,
@@ -488,11 +501,10 @@ class _Step3PricingLogisticsState
           ),
           const SizedBox(height: 20),
           SwitchListTile(
-            title: const Text('Storage Available',
-                style: TextStyle(color: Colors.white)),
-            subtitle: const Text(
-                'Can you store this residue if pickup is delayed?',
-                style: TextStyle(color: Colors.white54, fontSize: 12)),
+            title: Text(l10n.storageAvailable,
+                style: const TextStyle(color: Colors.white)),
+            subtitle: Text(l10n.canYouStoreThisResidueIfPickupIsDelayed,
+                style: const TextStyle(color: Colors.white54, fontSize: 12)),
             value: state.storageAvailability,
             activeThumbColor: const Color(0xFF00E676),
             contentPadding: EdgeInsets.zero,
@@ -503,7 +515,7 @@ class _Step3PricingLogisticsState
           const SizedBox(height: 20),
           _buildTextField(
             controller: _notesController,
-            label: 'Logistics Notes (Optional)',
+            label: l10n.logisticsNotesOptional,
             maxLines: 3,
             onChanged: (v) => ref
                 .read(listingWizardProvider.notifier)
@@ -515,7 +527,7 @@ class _Step3PricingLogisticsState
                 ? widget.onNext
                 : null,
             style: _primaryButtonStyle(),
-            child: const Text('Review Listing'),
+            child: Text(l10n.reviewListing),
           ),
         ],
       ),
@@ -531,6 +543,7 @@ class _Step4Review extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final state = ref.watch(listingWizardProvider);
 
     return SingleChildScrollView(
@@ -538,8 +551,8 @@ class _Step4Review extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text('Review & Publish',
-              style: TextStyle(
+          Text(l10n.reviewAndPublish,
+              style: const TextStyle(
                   color: Colors.white,
                   fontSize: 24,
                   fontWeight: FontWeight.bold)),
@@ -555,21 +568,27 @@ class _Step4Review extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildSummaryRow(
-                    'Field', state.selectedField?.fieldName ?? 'Unknown'),
-                _buildSummaryRow('Crop Type', state.cropType),
-                _buildSummaryRow('Est. Quantity', '~ ${state.residueQuantity.toStringAsFixed(1)} Tonnes'),
-                _buildSummaryRow('Expected Price',
-                    '₹${state.expectedPrice.toStringAsFixed(0)}',
+                    l10n.field, state.selectedField?.fieldName ?? l10n.unknown),
+                _buildSummaryRow(l10n.cropType, state.cropType),
+                _buildSummaryRow(
+                    l10n.estQuantity,
+                    l10n.estimatedResidueValue(
+                        state.residueQuantity.toStringAsFixed(1))),
+                _buildSummaryRow(l10n.expectedPrice,
+                    CurrencyFormatter.format(state.expectedPrice),
                     isHighlight: true),
                 _buildSummaryRow(
-                    'Pickup',
+                    l10n.pickup,
                     state.pickupDate != null
                         ? DateFormat.yMMMd().format(state.pickupDate!)
-                        : 'N/A'),
-                _buildSummaryRow('Storage',
-                    state.storageAvailability ? 'Available' : 'Not Available'),
+                        : l10n.na),
+                _buildSummaryRow(
+                    l10n.storage,
+                    state.storageAvailability
+                        ? l10n.available
+                        : l10n.notAvailable),
                 const SizedBox(height: 12),
-                Text('${state.images.length} Images Attached',
+                Text(l10n.imagesAttached(state.images.length.toString()),
                     style: const TextStyle(
                         color: Color(0xFF00E676), fontWeight: FontWeight.bold)),
               ],
@@ -601,9 +620,9 @@ class _Step4Review extends ConsumerWidget {
                     elevation: 8,
                     shadowColor: const Color(0xFF00E676).withValues(alpha: 0.5),
                   ),
-                  child: const Text('Publish Listing',
-                      style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  child: Text(l10n.publishListing,
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.bold)),
                 ),
         ],
       ),
@@ -615,13 +634,21 @@ class _Step4Review extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(color: Colors.white54)),
-          Text(value,
-              style: TextStyle(
-                  color: isHighlight ? const Color(0xFF69F0AE) : Colors.white,
-                  fontWeight: FontWeight.bold)),
+          Expanded(
+            flex: 2,
+            child: Text(label, style: const TextStyle(color: Colors.white54)),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            flex: 3,
+            child: Text(value,
+                textAlign: TextAlign.right,
+                style: TextStyle(
+                    color: isHighlight ? const Color(0xFF69F0AE) : Colors.white,
+                    fontWeight: FontWeight.bold)),
+          ),
         ],
       ),
     );
@@ -691,6 +718,7 @@ Widget _buildDropdown<T>({
 Widget _buildDatePicker({
   required String label,
   required DateTime? value,
+  required String emptyValueLabel,
   required VoidCallback onTap,
 }) {
   return InkWell(
@@ -713,7 +741,7 @@ Widget _buildDatePicker({
               Text(
                   value != null
                       ? DateFormat.yMMMd().format(value)
-                      : 'Select Date',
+                      : emptyValueLabel,
                   style: TextStyle(
                       color: value != null ? Colors.white : Colors.white38,
                       fontSize: 16)),

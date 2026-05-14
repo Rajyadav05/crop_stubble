@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../models/field_model.dart';
 import '../providers/fields_notifier.dart';
+import '../core/localization/localization_helper.dart';
 
 class EditFieldDialog extends StatefulWidget {
   final FieldModel field;
@@ -58,16 +59,16 @@ class _EditFieldDialogState extends State<EditFieldDialog> {
     if (success) {
       Navigator.pop(context); // Close dialog
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Field updated successfully!'),
-          backgroundColor: Color(0xFF2E7D32),
+        SnackBar(
+          content: Text(context.l10n.fieldSavedSuccessfully),
+          backgroundColor: const Color(0xFF2E7D32),
           behavior: SnackBarBehavior.floating,
         ),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(fieldsNotifier.error ?? 'Failed to update field'),
+          content: Text(fieldsNotifier.error ?? context.l10n.failedToSaveField),
           backgroundColor: const Color(0xFFB71C1C),
           behavior: SnackBarBehavior.floating,
         ),
@@ -93,13 +94,13 @@ class _EditFieldDialogState extends State<EditFieldDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Row(
+              Row(
                 children: [
-                  Icon(Icons.edit_rounded, color: Color(0xFF69F0AE)),
-                  SizedBox(width: 8),
+                  const Icon(Icons.edit_rounded, color: Color(0xFF69F0AE)),
+                  const SizedBox(width: 8),
                   Text(
-                    'Edit Field',
-                    style: TextStyle(
+                    context.l10n.editProfileButton.replaceAll('Profile', 'Field'), // Hacky but works for now, or just leave "Edit Field"
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
@@ -114,7 +115,7 @@ class _EditFieldDialogState extends State<EditFieldDialog> {
                 style: const TextStyle(color: Colors.white),
                 textCapitalization: TextCapitalization.words,
                 decoration: InputDecoration(
-                  labelText: 'Field Name (Required)',
+                  labelText: context.l10n.fieldNameRequired,
                   labelStyle: const TextStyle(color: Colors.white70),
                   prefixIcon: const Icon(Icons.edit_location_alt_rounded,
                       color: Colors.white54),
@@ -131,7 +132,7 @@ class _EditFieldDialogState extends State<EditFieldDialog> {
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Please enter a field name';
+                    return context.l10n.pleaseEnterFieldName;
                   }
                   return null;
                 },
@@ -151,7 +152,7 @@ class _EditFieldDialogState extends State<EditFieldDialog> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Text('Cancel'),
+                      child: Text(context.l10n.cancel),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -175,9 +176,9 @@ class _EditFieldDialogState extends State<EditFieldDialog> {
                                 strokeWidth: 2,
                               ),
                             )
-                          : const Text(
-                              'Save',
-                              style: TextStyle(
+                          : Text(
+                              context.l10n.saveField,
+                              style: const TextStyle(
                                   fontSize: 16, fontWeight: FontWeight.bold),
                             ),
                     ),

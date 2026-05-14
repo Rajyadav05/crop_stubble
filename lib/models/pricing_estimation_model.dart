@@ -1,3 +1,5 @@
+import '../utils/currency_formatter.dart';
+
 /// Represents a detailed biomass pricing estimation.
 class PricingEstimation {
   final String id;
@@ -67,11 +69,11 @@ class PricingEstimation {
   /// Breakdown of calculations for UI display
   Map<String, String> get breakdown {
     return {
-      'Biomass Rate': '₹${biomassRate.toStringAsFixed(0)} / tonne',
-      'Gross Value': '₹${(biomassRate * estimatedTonnes).toStringAsFixed(2)}',
-      'Handling Cost': '₹${handlingCost.toStringAsFixed(2)}',
-      'Transport Cost': '₹${transportCost.toStringAsFixed(2)}',
-      'Platform Fee': '₹${platformFee.toStringAsFixed(2)}',
+      'Biomass Rate': '${CurrencyFormatter.format(biomassRate)} / tonne',
+      'Gross Value': CurrencyFormatter.format(biomassRate * estimatedTonnes),
+      'Handling Cost': CurrencyFormatter.format(handlingCost),
+      'Transport Cost': CurrencyFormatter.format(transportCost),
+      'Platform Fee': CurrencyFormatter.format(platformFee),
     };
   }
 }

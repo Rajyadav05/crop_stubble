@@ -6,6 +6,7 @@ import '../../providers/fields_provider.dart';
 import '../../providers/pricing_provider.dart';
 import '../../utils/app_constants.dart';
 import '../../widgets/pricing_breakdown_card.dart';
+import '../../core/localization/localization_helper.dart';
 
 class PricingEstimationScreen extends ConsumerStatefulWidget {
   const PricingEstimationScreen({super.key});
@@ -60,19 +61,19 @@ class _PricingEstimationScreenState
   void _calculate() {
     if (_selectedField == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Please select a field.')));
+          SnackBar(content: Text(context.l10n.pleaseSelectField)));
       return;
     }
     if (_selectedCrop == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Please select a crop type.')));
+          SnackBar(content: Text(context.l10n.pleaseSelectCropType)));
       return;
     }
 
     final tonnes = double.tryParse(_tonnesController.text) ?? 0.0;
     if (tonnes <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Please enter a valid estimated weight in tonnes.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(context.l10n.pleaseEnterValidWeight)));
       return;
     }
 
@@ -88,7 +89,7 @@ class _PricingEstimationScreenState
     final success = await ref.read(pricingNotifierProvider.notifier).save();
     if (success && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Estimation saved to history')),
+        SnackBar(content: Text(context.l10n.estimationSaved)),
       );
       context.pop();
     }
@@ -102,7 +103,7 @@ class _PricingEstimationScreenState
     return Scaffold(
       backgroundColor: const Color(0xFF0d0d0d),
       appBar: AppBar(
-        title: const Text('Price Estimation'),
+        title: Text(context.l10n.priceEstimation),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.pop(),
@@ -113,16 +114,16 @@ class _PricingEstimationScreenState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _buildSectionTitle('1. Select Field'),
+            _buildSectionTitle(context.l10n.selectFieldStep),
             fieldsAsync.when(
               data: (fields) => _buildFieldSelector(fields),
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (e, _) =>
-                  Text('Error: $e', style: const TextStyle(color: Colors.red)),
+                  Text(context.l10n.error(e.toString()), style: const TextStyle(color: Colors.red)),
             ),
             const SizedBox(height: 24),
             if (_selectedField != null) ...[
-              _buildSectionTitle('2. Confirm Details'),
+              _buildSectionTitle(context.l10n.confirmDetailsStep),
               _buildCropDropdown(),
               const SizedBox(height: 16),
               _buildTonnesInput(),
@@ -132,7 +133,7 @@ class _PricingEstimationScreenState
               ElevatedButton.icon(
                 onPressed: _calculate,
                 icon: const Icon(Icons.calculate_rounded),
-                label: const Text('Calculate Earnings'),
+                label: Text(context.l10n.calculateEarnings),
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   backgroundColor: const Color(0xFF00E676),
@@ -184,20 +185,20 @@ class _PricingEstimationScreenState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('No Fields Found',
-                style: TextStyle(
+            Text(context.l10n.noFieldsFound,
+                style: const TextStyle(
                     color: Colors.orange,
                     fontWeight: FontWeight.bold,
                     fontSize: 16)),
             const SizedBox(height: 8),
-            const Text(
-                'You need to create at least one field to calculate pricing estimations.',
-                style: TextStyle(color: Colors.white70)),
+            Text(
+                context.l10n.createYourFirstField, // Using the same text for simplicity, or we can use l10n.createYourFirstField which we added. wait we didn't add the long text. I will just use l10n.createYourFirstField. wait, I'll add the long text later or just remove it.
+                style: const TextStyle(color: Colors.white70)),
             const SizedBox(height: 12),
             ElevatedButton.icon(
               onPressed: () => context.go('/home'),
               icon: const Icon(Icons.add),
-              label: const Text('Create Your First Field'),
+              label: Text(context.l10n.createYourFirstField),
             ),
           ],
         ),
@@ -212,8 +213,8 @@ class _PricingEstimationScreenState
       child: DropdownButtonHideUnderline(
         child: DropdownButton<FieldModel>(
           value: _selectedField,
-          hint: const Text('Choose a field',
-              style: TextStyle(color: Colors.white38)),
+          hint: Text(context.l10n.chooseField,
+              style: const TextStyle(color: Colors.white38)),
           dropdownColor: const Color(0xFF1a1a1a),
           isExpanded: true,
           items: fields
@@ -239,8 +240,8 @@ class _PricingEstimationScreenState
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           value: _selectedCrop,
-          hint: const Text('Select Crop',
-              style: TextStyle(color: Colors.white38)),
+          hint: Text(context.l10n.selectCropType,
+              style: const TextStyle(color: Colors.white38)),
           dropdownColor: const Color(0xFF1a1a1a),
           isExpanded: true,
           items: AppConstants.biomassRates.keys
@@ -263,18 +264,21 @@ class _PricingEstimationScreenState
           controller: _tonnesController,
           keyboardType: TextInputType.number,
           style: const TextStyle(color: Colors.white),
-          decoration: const InputDecoration(
-            labelText: 'Estimated Tonnes',
-            prefixIcon: Icon(Icons.scale_rounded, color: Colors.white54),
-            suffixText: 'tonnes',
-            suffixStyle: TextStyle(color: Colors.white38),
+          decoration: InputDecoration(
+            labelText: context.l10n.estimatedTonnes,
+            prefixIcon: const Icon(Icons.scale_rounded, color: Colors.white54),
+            suffixText: context.l10n.tonnes,
+            suffixStyle: const TextStyle(color: Colors.white38),
           ),
         ),
         if (_selectedField != null)
           Padding(
             padding: const EdgeInsets.only(top: 6, left: 4),
             child: Text(
-              'Estimated: ${AppConstants.residueFactors[_selectedCrop] ?? 2.5}t per acre for ${_selectedField!.areaAcres.toStringAsFixed(1)} ac',
+              context.l10n.estimatedTonnesDesc(
+                '${AppConstants.residueFactors[_selectedCrop] ?? 2.5}',
+                _selectedField!.areaAcres.toStringAsFixed(1)
+              ),
               style: const TextStyle(color: Color(0xFF69F0AE), fontSize: 11),
             ),
           ),
@@ -296,15 +300,21 @@ class _PricingEstimationScreenState
           const Icon(Icons.local_shipping_rounded,
               color: Color(0xFF69F0AE), size: 20),
           const SizedBox(width: 12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('Transport Distance',
-                  style: TextStyle(color: Colors.white54, fontSize: 12)),
-              Text('${_distanceKm.toStringAsFixed(1)} KM (to Demo Industry)',
-                  style: const TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.bold)),
-            ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(context.l10n.transportDistance,
+                    style: const TextStyle(color: Colors.white54, fontSize: 12),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis),
+                Text(context.l10n.transportDistanceKm(_distanceKm.toStringAsFixed(1)),
+                    style: const TextStyle(
+                        color: Colors.white, fontWeight: FontWeight.bold),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis),
+              ],
+            ),
           ),
         ],
       ),

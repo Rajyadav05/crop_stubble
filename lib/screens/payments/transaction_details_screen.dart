@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/transaction_model.dart';
 import '../../widgets/payments/payment_status_chip.dart';
 import '../../widgets/payments/settlement_timeline_widget.dart';
+import '../../utils/currency_formatter.dart';
 
 class TransactionDetailsScreen extends ConsumerWidget {
   final TransactionModel transaction;
@@ -70,7 +71,7 @@ class TransactionDetailsScreen extends ConsumerWidget {
                   const Text('Net Earnings', style: TextStyle(color: Colors.white54, fontSize: 16)),
                   const SizedBox(height: 8),
                   Text(
-                    '₹${transaction.netFarmerEarning.toStringAsFixed(2)}',
+                    CurrencyFormatter.format(transaction.netFarmerEarning),
                     style: const TextStyle(color: Color(0xFF69F0AE), fontSize: 36, fontWeight: FontWeight.bold),
                   ),
                 ],
@@ -81,11 +82,11 @@ class TransactionDetailsScreen extends ConsumerWidget {
 
             // ── Payment Breakdown ─────────────────────────────────
             _buildInfoSection('Payment Breakdown', [
-              _buildRow('Transaction Amount', '₹${transaction.amount.toStringAsFixed(2)}'),
-              _buildRow('Platform Fee (5%)', '- ₹${transaction.platformFee.toStringAsFixed(2)}', isDeduction: true),
-              _buildRow('Logistics Fee (3%)', '- ₹${transaction.logisticsFee.toStringAsFixed(2)}', isDeduction: true),
+              _buildRow('Transaction Amount', CurrencyFormatter.format(transaction.amount)),
+              _buildRow('Platform Fee (5%)', '- ${CurrencyFormatter.format(transaction.platformFee)}', isDeduction: true),
+              _buildRow('Logistics Fee (3%)', '- ${CurrencyFormatter.format(transaction.logisticsFee)}', isDeduction: true),
               const Divider(color: Colors.white24, height: 24),
-              _buildRow('Net Farmer Earning', '₹${transaction.netFarmerEarning.toStringAsFixed(2)}', isHighlight: true),
+              _buildRow('Net Farmer Earning', CurrencyFormatter.format(transaction.netFarmerEarning), isHighlight: true),
             ]),
 
             const SizedBox(height: 16),

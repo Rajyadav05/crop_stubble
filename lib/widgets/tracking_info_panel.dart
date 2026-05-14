@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../core/localization/localization_helper.dart';
 import '../models/tracking_session.dart';
 import '../providers/tracking_notifier.dart';
 
@@ -13,8 +14,7 @@ class TrackingInfoPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<TrackingNotifier>(
       builder: (context, notifier, _) {
-        final visible =
-            notifier.status == TrackingStatus.tracking ||
+        final visible = notifier.status == TrackingStatus.tracking ||
             notifier.status == TrackingStatus.stopped;
 
         return AnimatedSlide(
@@ -41,6 +41,7 @@ class _PanelContent extends StatelessWidget {
     final loc = notifier.currentLocation;
     final session = notifier.session;
     final isTracking = notifier.isTracking;
+    final l10n = context.l10n;
 
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 6),
@@ -65,9 +66,9 @@ class _PanelContent extends StatelessWidget {
               if (isTracking) _PulseDot() else const SizedBox(width: 10),
               const SizedBox(width: 8),
               Text(
-                notifier.mappingMode == MappingMode.manual 
-                  ? (isTracking ? 'DRAWING FIELD' : 'FIELD DRAWN')
-                  : (isTracking ? 'RECORDING PATH' : 'PATH RECORDED'),
+                notifier.mappingMode == MappingMode.manual
+                    ? (isTracking ? l10n.drawingField : l10n.fieldDrawn)
+                    : (isTracking ? l10n.recordingPath : l10n.pathRecorded),
                 style: TextStyle(
                   color: isTracking
                       ? const Color(0xFF00E676)
@@ -97,27 +98,27 @@ class _PanelContent extends StatelessWidget {
             children: [
               _StatChip(
                 icon: Icons.location_on,
-                label: 'POINTS',
+                label: l10n.points,
                 value: '${notifier.pointCount}',
                 color: const Color(0xFF69F0AE),
               ),
               if (notifier.mappingMode == MappingMode.manual) ...[
                 _StatChip(
                   icon: Icons.square_foot_rounded,
-                  label: 'AREA (m²)',
+                  label: l10n.areaSqm,
                   value: notifier.currentAreaSqM.toStringAsFixed(0),
                   color: const Color(0xFF69F0AE),
                 ),
                 _StatChip(
                   icon: Icons.landscape_rounded,
-                  label: 'AREA (ha)',
+                  label: l10n.areaHa,
                   value: (notifier.currentAreaSqM / 10000).toStringAsFixed(2),
                   color: const Color(0xFF69F0AE),
                 ),
               ] else ...[
                 _StatChip(
                   icon: Icons.my_location,
-                  label: 'ACCURACY',
+                  label: l10n.accuracy,
                   value: loc != null
                       ? '±${loc.accuracy?.toStringAsFixed(1) ?? '--'} m'
                       : '--',
@@ -127,18 +128,14 @@ class _PanelContent extends StatelessWidget {
                 ),
                 _StatChip(
                   icon: Icons.explore,
-                  label: 'LAT',
-                  value: loc != null
-                      ? loc.latitude.toStringAsFixed(5)
-                      : '--',
+                  label: l10n.latitude,
+                  value: loc != null ? loc.latitude.toStringAsFixed(5) : '--',
                   color: Colors.white70,
                 ),
                 _StatChip(
                   icon: Icons.explore_outlined,
-                  label: 'LNG',
-                  value: loc != null
-                      ? loc.longitude.toStringAsFixed(5)
-                      : '--',
+                  label: l10n.longitude,
+                  value: loc != null ? loc.longitude.toStringAsFixed(5) : '--',
                   color: Colors.white70,
                 ),
               ],

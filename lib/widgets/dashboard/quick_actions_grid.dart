@@ -1,44 +1,46 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/localization/localization_helper.dart';
 
 class QuickActionsGrid extends StatelessWidget {
   const QuickActionsGrid({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final actions = [
       _ActionItem(
-        title: 'New Listing',
+        title: l10n.newListing,
         icon: Icons.add_circle_outline_rounded,
         color: const Color(0xFF69F0AE),
         route: '/create-listing',
       ),
       _ActionItem(
-        title: 'My Listings',
+        title: l10n.myListings,
         icon: Icons.inventory_2_outlined,
         color: const Color(0xFFFFD740),
         route: '/my-listings',
       ),
       _ActionItem(
-        title: 'My Deals',
+        title: l10n.myDeals,
         icon: Icons.handshake_outlined,
         color: const Color(0xFF40C4FF),
         route: '/deals',
       ),
       _ActionItem(
-        title: 'Logistics',
+        title: l10n.logistics,
         icon: Icons.local_shipping_outlined,
         color: const Color(0xFFB388FF),
         route: '/logistics-dashboard',
       ),
       _ActionItem(
-        title: 'Earnings',
+        title: l10n.earnings,
         icon: Icons.account_balance_wallet_outlined,
         color: const Color(0xFFFF8A65),
         route: '/earnings',
       ),
       _ActionItem(
-        title: 'AI Price',
+        title: l10n.aiPrice,
         icon: Icons.psychology_outlined,
         color: const Color(0xFF81C784),
         route: '/pricing',
@@ -50,9 +52,9 @@ class QuickActionsGrid extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Quick Actions',
-            style: TextStyle(
+          Text(
+            l10n.quickActions,
+            style: const TextStyle(
               color: Colors.white,
               fontSize: 16,
               fontWeight: FontWeight.bold,
@@ -67,7 +69,7 @@ class QuickActionsGrid extends StatelessWidget {
               crossAxisCount: 3,
               crossAxisSpacing: 12,
               mainAxisSpacing: 12,
-              childAspectRatio: 0.9,
+              childAspectRatio: 0.75,
             ),
             itemBuilder: (context, index) {
               final action = actions[index];
@@ -132,14 +134,20 @@ class _QuickActionCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 10),
-            Text(
-              action.title,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4.0),
+              child: Text(
+                action.title,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  height: 1.2,
+                ),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
-              textAlign: TextAlign.center,
             ),
           ],
         ),

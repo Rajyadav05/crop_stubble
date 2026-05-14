@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:provider/provider.dart' as legacy;
+import '../core/localization/localization_helper.dart';
 import '../models/field_model.dart';
 import '../providers/fields_notifier.dart';
 import '../providers/tracking_notifier.dart';
 import '../providers/auth_provider.dart';
-import '../utils/app_constants.dart';
 
 class SaveFieldBottomSheet extends ConsumerStatefulWidget {
   const SaveFieldBottomSheet({super.key});
@@ -38,6 +38,8 @@ class _SaveFieldBottomSheetState extends ConsumerState<SaveFieldBottomSheet> {
   Future<void> _handleSave() async {
     if (!_formKey.currentState!.validate()) return;
 
+    final l10n = context.l10n;
+
     setState(() => _isSaving = true);
 
     // Using legacy provider for Phase 1 components
@@ -59,14 +61,13 @@ class _SaveFieldBottomSheetState extends ConsumerState<SaveFieldBottomSheet> {
         tracking.fieldArea == null ||
         resolvedFarmerId == null) {
       setState(() => _isSaving = false);
-      String errorMsg = 'An error occurred.';
+      String errorMsg = l10n.failedToSaveField;
       if (resolvedFarmerId == null) {
-        errorMsg =
-            'User session invalid or farmer profile missing. Please log out and log in again.';
+        errorMsg = l10n.userSessionInvalidOrFarmerProfileMissing;
       } else if (tracking.fieldPoints.isEmpty) {
-        errorMsg = 'No field points recorded.';
+        errorMsg = l10n.noFieldPointsRecorded;
       } else if (tracking.fieldArea == null) {
-        errorMsg = 'Field area not calculated.';
+        errorMsg = l10n.fieldAreaNotCalculated;
       }
 
       ScaffoldMessenger.of(context)
@@ -94,8 +95,8 @@ class _SaveFieldBottomSheetState extends ConsumerState<SaveFieldBottomSheet> {
     if (success) {
       Navigator.pop(context); // Close bottom sheet
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Field saved successfully!'),
+        SnackBar(
+          content: Text(l10n.fieldSavedSuccessfully),
           backgroundColor: Color(0xFF2E7D32),
           behavior: SnackBarBehavior.floating,
         ),
@@ -104,7 +105,7 @@ class _SaveFieldBottomSheetState extends ConsumerState<SaveFieldBottomSheet> {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(fieldsNotifier.error ?? 'Failed to save field'),
+          content: Text(fieldsNotifier.error ?? l10n.failedToSaveField),
           backgroundColor: const Color(0xFFB71C1C),
           behavior: SnackBarBehavior.floating,
         ),
@@ -114,6 +115,7 @@ class _SaveFieldBottomSheetState extends ConsumerState<SaveFieldBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     // Determine bottom padding for keyboard
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
@@ -140,13 +142,13 @@ class _SaveFieldBottomSheetState extends ConsumerState<SaveFieldBottomSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Row(
+            Row(
               children: [
-                Icon(Icons.save_rounded, color: Color(0xFF69F0AE)),
-                SizedBox(width: 8),
+                const Icon(Icons.save_rounded, color: Color(0xFF69F0AE)),
+                const SizedBox(width: 8),
                 Text(
-                  'Save Mapped Field',
-                  style: TextStyle(
+                  l10n.saveMappedField,
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
@@ -161,7 +163,7 @@ class _SaveFieldBottomSheetState extends ConsumerState<SaveFieldBottomSheet> {
               style: const TextStyle(color: Colors.white),
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(
-                labelText: 'Field Name (Required)',
+                labelText: l10n.fieldNameRequired,
                 labelStyle: const TextStyle(color: Colors.white70),
                 prefixIcon: const Icon(Icons.edit_location_alt_rounded,
                     color: Colors.white54),
@@ -178,7 +180,7 @@ class _SaveFieldBottomSheetState extends ConsumerState<SaveFieldBottomSheet> {
               ),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
-                  return 'Please enter a field name';
+                  return l10n.pleaseEnterFieldName;
                 }
                 return null;
               },
@@ -205,9 +207,9 @@ class _SaveFieldBottomSheetState extends ConsumerState<SaveFieldBottomSheet> {
                           strokeWidth: 2,
                         ),
                       )
-                    : const Text(
-                        'Save Field',
-                        style: TextStyle(
+                    : Text(
+                        l10n.saveField,
+                        style: const TextStyle(
                             fontSize: 16, fontWeight: FontWeight.bold),
                       ),
               ),

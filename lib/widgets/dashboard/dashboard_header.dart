@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/localization_helper.dart';
 import '../../models/farmer_model.dart';
 import '../profile_avatar.dart';
 import '../notifications/notification_badge_widget.dart';
@@ -17,10 +18,11 @@ class DashboardHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final displayName = farmer?.fullName ?? userName;
     final location = farmer?.state != null
         ? '${farmer?.district ?? ''}, ${farmer?.state}'
-        : 'Update Location';
+        : l10n.updateLocation;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
@@ -44,7 +46,7 @@ class DashboardHeader extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Namaste, $displayName 🙏',
+                        l10n.namaste(displayName),
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 18,

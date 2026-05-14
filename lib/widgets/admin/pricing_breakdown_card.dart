@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../models/listing_model.dart';
+import '../../utils/currency_formatter.dart';
 
 class PricingBreakdownCard extends StatelessWidget {
   final ListingModel listing;
@@ -63,10 +64,10 @@ class PricingBreakdownCard extends StatelessWidget {
           _row('Residue Quantity',
               '${listing.residueQuantity.toStringAsFixed(2)} tonnes'),
           _row('Estimated Market Price',
-              '₹${listing.estimatedMarketPrice.toStringAsFixed(0)}'),
+              CurrencyFormatter.format(listing.estimatedMarketPrice)),
           _divider(),
           _row('Farmer Expected Price',
-              '₹${listing.expectedPrice.toStringAsFixed(0)}',
+              CurrencyFormatter.format(listing.expectedPrice),
               highlight: true),
           _row('Price vs Market', '$priceRatio%',
               highlight: isSuspicious, danger: isSuspicious),

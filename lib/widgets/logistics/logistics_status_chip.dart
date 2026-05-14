@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/localization_helper.dart';
 import '../../models/logistics_model.dart';
 
 class LogisticsStatusChip extends StatelessWidget {
@@ -8,6 +9,7 @@ class LogisticsStatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     Color statusColor;
     switch (status) {
       case LogisticsStatus.assigned:
@@ -38,7 +40,7 @@ class LogisticsStatusChip extends StatelessWidget {
         border: Border.all(color: statusColor.withValues(alpha: 0.3)),
       ),
       child: Text(
-        status.displayName.toUpperCase(),
+        _statusLabel(l10n, status).toUpperCase(),
         style: TextStyle(
           color: statusColor,
           fontSize: 10,
@@ -46,5 +48,22 @@ class LogisticsStatusChip extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String _statusLabel(dynamic l10n, LogisticsStatus status) {
+    switch (status) {
+      case LogisticsStatus.assigned:
+        return l10n.logisticsStatusAssigned;
+      case LogisticsStatus.pickup_pending:
+        return l10n.logisticsStatusPickupPending;
+      case LogisticsStatus.in_transit:
+        return l10n.logisticsStatusInTransit;
+      case LogisticsStatus.delivered:
+        return l10n.logisticsStatusDelivered;
+      case LogisticsStatus.completed:
+        return l10n.logisticsStatusCompleted;
+      case LogisticsStatus.cancelled:
+        return l10n.logisticsStatusCancelled;
+    }
   }
 }

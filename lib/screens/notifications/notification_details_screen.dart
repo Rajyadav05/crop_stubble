@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import '../../core/localization/localization_helper.dart';
 import '../../models/notification_model.dart';
 import '../../providers/notifications_provider.dart';
 
@@ -13,22 +15,28 @@ class NotificationDetailsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Auto-mark as read when opened
     if (!notification.isRead) {
-      Future.microtask(() => ref.read(notificationActionProvider.notifier).markRead(notification.id));
+      Future.microtask(() => ref
+          .read(notificationActionProvider.notifier)
+          .markRead(notification.id));
     }
 
     final d = notification.createdAt.toLocal();
-    final months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    final formattedDate = '${months[d.month - 1]} ${d.day}, ${d.year} at ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+    final formattedDate =
+        DateFormat.yMMMd(Localizations.localeOf(context).toString())
+            .add_Hm()
+            .format(d);
 
     return Scaffold(
       backgroundColor: const Color(0xFF0d0d0d),
       appBar: AppBar(
-        title: const Text('Notification'),
+        title: Text(context.l10n.notificationDetailsTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
             onPressed: () {
-              ref.read(notificationActionProvider.notifier).deleteNotification(notification.id);
+              ref
+                  .read(notificationActionProvider.notifier)
+                  .deleteNotification(notification.id);
               context.pop();
             },
           ),
@@ -56,22 +64,31 @@ class NotificationDetailsScreen extends ConsumerWidget {
             Text(
               notification.title,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
 
             // Category chip
             Center(
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                 decoration: BoxDecoration(
                   color: _getTypeColor().withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: _getTypeColor().withValues(alpha: 0.3)),
+                  border:
+                      Border.all(color: _getTypeColor().withValues(alpha: 0.3)),
                 ),
                 child: Text(
-                  notification.notificationType.displayName,
-                  style: TextStyle(color: _getTypeColor(), fontSize: 12, fontWeight: FontWeight.bold),
+                  _notificationTypeLabel(
+                      context, notification.notificationType),
+                  style: TextStyle(
+                      color: _getTypeColor(),
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold),
                 ),
               ),
             ),
@@ -86,7 +103,8 @@ class NotificationDetailsScreen extends ConsumerWidget {
               ),
               child: Text(
                 notification.message,
-                style: const TextStyle(color: Colors.white70, fontSize: 16, height: 1.5),
+                style: const TextStyle(
+                    color: Colors.white70, fontSize: 16, height: 1.5),
               ),
             ),
             const SizedBox(height: 20),
@@ -100,11 +118,13 @@ class NotificationDetailsScreen extends ConsumerWidget {
               ),
               child: Column(
                 children: [
-                  _buildRow('Date', formattedDate),
+                  _buildRow(context.l10n.date, formattedDate),
                   if (notification.referenceType != null)
-                    _buildRow('Category', notification.referenceType!),
+                    _buildRow(
+                        context.l10n.category, notification.referenceType!),
                   if (notification.referenceId != null)
-                    _buildRow('Reference', notification.referenceId!.substring(0, notification.referenceId!.length > 12 ? 12 : notification.referenceId!.length) + '...'),
+                    _buildRow(context.l10n.reference,
+                        '${notification.referenceId!.substring(0, notification.referenceId!.length > 12 ? 12 : notification.referenceId!.length)}...'),
                 ],
               ),
             ),
@@ -112,15 +132,19 @@ class NotificationDetailsScreen extends ConsumerWidget {
             const SizedBox(height: 32),
 
             // Navigate to reference
-            if (notification.referenceType != null && notification.referenceId != null)
+            if (notification.referenceType != null &&
+                notification.referenceId != null)
               OutlinedButton.icon(
                 onPressed: () => _navigateToReference(context),
                 icon: Icon(Icons.open_in_new_rounded, color: _getTypeColor()),
-                label: Text('View ${notification.referenceType}', style: TextStyle(color: _getTypeColor(), fontWeight: FontWeight.bold)),
+                label: Text(context.l10n.viewReference,
+                    style: TextStyle(
+                        color: _getTypeColor(), fontWeight: FontWeight.bold)),
                 style: OutlinedButton.styleFrom(
                   side: BorderSide(color: _getTypeColor()),
                   padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
                 ),
               ),
           ],
@@ -197,9 +221,40 @@ class NotificationDetailsScreen extends ConsumerWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label, style: const TextStyle(color: Colors.white54)),
-          Flexible(child: Text(value, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold), textAlign: TextAlign.end)),
+          Flexible(
+              child: Text(value,
+                  style: const TextStyle(
+                      color: Colors.white, fontWeight: FontWeight.bold),
+                  textAlign: TextAlign.end)),
         ],
       ),
     );
+  }
+
+  String _notificationTypeLabel(BuildContext context, NotificationType type) {
+    switch (type) {
+      case NotificationType.listing_approved:
+        return context.l10n.notificationListingApproved;
+      case NotificationType.listing_rejected:
+        return context.l10n.notificationListingRejected;
+      case NotificationType.order_received:
+        return context.l10n.notificationOrderReceived;
+      case NotificationType.order_accepted:
+        return context.l10n.notificationOrderAccepted;
+      case NotificationType.order_rejected:
+        return context.l10n.notificationOrderRejected;
+      case NotificationType.logistics_assigned:
+        return context.l10n.notificationPickupAssigned;
+      case NotificationType.pickup_started:
+        return context.l10n.notificationPickupStarted;
+      case NotificationType.delivery_completed:
+        return context.l10n.notificationDeliveryCompleted;
+      case NotificationType.payment_processing:
+        return context.l10n.notificationPaymentProcessing;
+      case NotificationType.payment_completed:
+        return context.l10n.notificationPaymentCompleted;
+      case NotificationType.system_alert:
+        return context.l10n.notificationSystemAlert;
+    }
   }
 }

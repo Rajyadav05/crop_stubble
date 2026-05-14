@@ -4,29 +4,36 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../core/localization/language_constants.dart';
 
 class LocaleNotifier extends StateNotifier<Locale> {
-  LocaleNotifier() : super(const Locale(LanguageConstants.englishCode));
+  LocaleNotifier([Locale? initialLocale])
+      : super(initialLocale ?? const Locale(LanguageConstants.englishCode));
+
+  static Future<Locale> loadSavedLocale() async {
+    final prefs = await SharedPreferences.getInstance();
+    final languageCode = prefs
+            .getString(LanguageConstants.prefSelectedLanguageCode)
+            ?.trim()
+            .toLowerCase() ??
+        LanguageConstants.englishCode;
+
+    final locale = Locale(languageCode);
+    if (!LanguageConstants.supportedLocales.contains(locale)) {
+      return const Locale(LanguageConstants.englishCode);
+    }
+
+    return locale;
+  }
 
   Future<void> setLocale(Locale locale) async {
     if (!LanguageConstants.supportedLocales.contains(locale)) return;
 
+    state = locale;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
-        LanguageConstants.prefSelectedLanguageCode, locale.languageCode);
-    state = locale;
+      LanguageConstants.prefSelectedLanguageCode,
+      locale.languageCode,
+    );
   }
 }
-
-// Load initial locale from preferences asynchronously without triggering rebuilds
-Future<Locale> _loadInitialLocale() async {
-  final prefs = await SharedPreferences.getInstance();
-  final languageCode =
-      prefs.getString(LanguageConstants.prefSelectedLanguageCode) ??
-          LanguageConstants.englishCode;
-  return Locale(languageCode);
-}
-
-final initialLocaleProvider =
-    FutureProvider<Locale>((ref) => _loadInitialLocale());
 
 final localeProvider = StateNotifierProvider<LocaleNotifier, Locale>((ref) {
   return LocaleNotifier();

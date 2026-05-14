@@ -6,6 +6,8 @@ import '../../providers/order_provider.dart';
 import '../../providers/listing_provider.dart';
 import '../../providers/logistics_provider.dart';
 import '../../widgets/orders/order_status_chip.dart';
+import '../../core/localization/localization_helper.dart';
+import '../../utils/currency_formatter.dart';
 
 class OrderDetailsScreen extends ConsumerWidget {
   final OrderModel order;
@@ -14,20 +16,23 @@ class OrderDetailsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     // Attempt to watch the latest order state if available from farmerOrdersProvider
     final ordersAsync = ref.watch(farmerOrdersProvider);
     final currentOrder = ordersAsync.value?.firstWhere(
-      (o) => o.id == order.id,
-      orElse: () => order,
-    ) ?? order;
+          (o) => o.id == order.id,
+          orElse: () => order,
+        ) ??
+        order;
 
     final actionState = ref.watch(orderActionProvider);
-    final listingAsync = ref.watch(singleListingProvider(currentOrder.listingId));
+    final listingAsync =
+        ref.watch(singleListingProvider(currentOrder.listingId));
 
     return Scaffold(
       backgroundColor: const Color(0xFF0d0d0d),
       appBar: AppBar(
-        title: const Text('Deal Details'),
+        title: Text(l10n.dealDetails),
       ),
       body: Stack(
         children: [
@@ -36,20 +41,24 @@ class OrderDetailsScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _buildHeader(currentOrder),
+                _buildHeader(currentOrder, l10n),
                 const SizedBox(height: 24),
-                
                 listingAsync.when(
                   data: (listing) {
-                    if (listing == null) return const Text('Listing not found', style: TextStyle(color: Colors.red));
-                    return _buildListingDetails(listing.cropType, currentOrder.quantity, currentOrder.offeredPrice);
+                    if (listing == null)
+                      return Text(l10n.listingNotFound,
+                          style: const TextStyle(color: Colors.red));
+                    return _buildListingDetails(listing.cropType,
+                        currentOrder.quantity, currentOrder.offeredPrice, l10n);
                   },
-                  loading: () => const Center(child: CircularProgressIndicator(color: Color(0xFF00E676))),
-                  error: (e, _) => Text('Error loading listing: $e', style: const TextStyle(color: Colors.redAccent)),
+                  loading: () => const Center(
+                      child:
+                          CircularProgressIndicator(color: Color(0xFF00E676))),
+                  error: (e, _) => Text(l10n.errorLoadingListing(e.toString()),
+                      style: const TextStyle(color: Colors.redAccent)),
                 ),
-                
                 const SizedBox(height: 32),
-                _buildActionButtons(context, ref, currentOrder),
+                _buildActionButtons(context, ref, currentOrder, l10n),
               ],
             ),
           ),
@@ -65,14 +74,15 @@ class OrderDetailsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildHeader(OrderModel currentOrder) {
+  Widget _buildHeader(OrderModel currentOrder, dynamic l10n) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Status', style: TextStyle(color: Colors.white70, fontSize: 14)),
+            Text(l10n.status,
+                style: const TextStyle(color: Colors.white70, fontSize: 14)),
             const SizedBox(height: 8),
             OrderStatusChip(status: currentOrder.status),
           ],
@@ -80,11 +90,13 @@ class OrderDetailsScreen extends ConsumerWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            const Text('Order Date', style: TextStyle(color: Colors.white70, fontSize: 14)),
+            Text(l10n.orderDate,
+                style: const TextStyle(color: Colors.white70, fontSize: 14)),
             const SizedBox(height: 4),
             Text(
               '${currentOrder.createdAt.toLocal().day}/${currentOrder.createdAt.toLocal().month}/${currentOrder.createdAt.toLocal().year}',
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                  color: Colors.white, fontWeight: FontWeight.bold),
             ),
           ],
         ),
@@ -92,30 +104,36 @@ class OrderDetailsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildListingDetails(String cropType, double quantity, double price) {
+  Widget _buildListingDetails(
+      String cropType, double quantity, double price, dynamic l10n) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: const Color(0xFF1a1a1a),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF00E676).withValues(alpha: 0.3)),
+        border:
+            Border.all(color: const Color(0xFF00E676).withValues(alpha: 0.3)),
       ),
       child: Column(
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildStat('Biomass Type', cropType),
-              _buildStat('Quantity', '${quantity.toStringAsFixed(1)} t'),
+              _buildStat(l10n.biomassType, cropType),
+              _buildStat(l10n.quantity, '${quantity.toStringAsFixed(1)} t'),
             ],
           ),
           const Divider(color: Colors.white12, height: 32),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Offered Price', style: TextStyle(color: Colors.white54, fontSize: 16)),
-              Text('₹${price.toStringAsFixed(0)}', 
-                style: const TextStyle(color: Color(0xFF69F0AE), fontSize: 24, fontWeight: FontWeight.bold)),
+              Text(l10n.offeredPrice,
+                  style: const TextStyle(color: Colors.white54, fontSize: 16)),
+              Text(CurrencyFormatter.format(price),
+                  style: const TextStyle(
+                      color: Color(0xFF69F0AE),
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold)),
             ],
           ),
         ],
@@ -127,70 +145,100 @@ class OrderDetailsScreen extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: Colors.white54, fontSize: 13)),
+        Text(label,
+            style: const TextStyle(color: Colors.white54, fontSize: 13)),
         const SizedBox(height: 4),
-        Text(value, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+        Text(value,
+            style: const TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold)),
       ],
     );
   }
 
-  Widget _buildActionButtons(BuildContext context, WidgetRef ref, OrderModel currentOrder) {
+  Widget _buildActionButtons(BuildContext context, WidgetRef ref, OrderModel currentOrder, dynamic l10n) {
     if (currentOrder.status == OrderStatus.requested) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ElevatedButton.icon(
-            onPressed: () => _handleAccept(context, ref, currentOrder.id),
+            onPressed: () => _handleAccept(context, ref, currentOrder.id, l10n),
             icon: const Icon(Icons.check_circle_outline, color: Colors.black87),
-            label: const Text('Accept Deal', style: TextStyle(color: Colors.black87, fontWeight: FontWeight.bold, fontSize: 16)),
+            label: Text(l10n.acceptDeal,
+                style: TextStyle(
+                    color: Colors.black87,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16)),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF00E676),
               padding: const EdgeInsets.symmetric(vertical: 16),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12)),
             ),
           ),
           const SizedBox(height: 16),
           OutlinedButton.icon(
-            onPressed: () => _handleReject(context, ref, currentOrder.id),
+            onPressed: () => _handleReject(context, ref, currentOrder.id, l10n),
             icon: const Icon(Icons.cancel_outlined, color: Colors.redAccent),
-            label: const Text('Reject Deal', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+            label: Text(l10n.rejectDeal,
+                style: TextStyle(
+                    color: Colors.redAccent, fontWeight: FontWeight.bold)),
             style: OutlinedButton.styleFrom(
               side: const BorderSide(color: Colors.redAccent),
               padding: const EdgeInsets.symmetric(vertical: 16),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12)),
             ),
           ),
         ],
       );
-    } else if (currentOrder.status == OrderStatus.accepted || currentOrder.status == OrderStatus.pickup_pending) {
+    } else if (currentOrder.status == OrderStatus.accepted ||
+        currentOrder.status == OrderStatus.pickup_pending) {
       // Check if logistics already exists for this order
-      final logisticsAsync = ref.watch(logisticsDetailsProvider(currentOrder.id));
+      final logisticsAsync =
+          ref.watch(logisticsDetailsProvider(currentOrder.id));
       return logisticsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator(color: Color(0xFFE040FB))),
-        error: (_, __) => const Text('Error loading logistics', style: TextStyle(color: Colors.redAccent)),
+        loading: () => const Center(
+            child: CircularProgressIndicator(color: Color(0xFFE040FB))),
+        error: (_, __) => Text(l10n.errorLoadingLogistics,
+            style: TextStyle(color: Colors.redAccent)),
         data: (logistics) {
           if (logistics == null) {
             // No logistics assigned yet — show Assign Pickup button
             return ElevatedButton.icon(
-              onPressed: () => context.push('/assign-pickup', extra: currentOrder),
-              icon: const Icon(Icons.local_shipping_outlined, color: Colors.black87),
-              label: const Text('Assign Pickup', style: TextStyle(color: Colors.black87, fontWeight: FontWeight.bold, fontSize: 16)),
+              onPressed: () =>
+                  context.push('/assign-pickup', extra: currentOrder),
+              icon: const Icon(Icons.local_shipping_outlined,
+                  color: Colors.black87),
+              label: Text(l10n.assignPickup,
+                  style: TextStyle(
+                      color: Colors.black87,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF40C4FF),
                 padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
               ),
             );
           } else {
             // Logistics exists — show View Logistics button
             return ElevatedButton.icon(
-              onPressed: () => context.push('/logistics-details', extra: logistics),
+              onPressed: () =>
+                  context.push('/logistics-details', extra: logistics),
               icon: const Icon(Icons.map_rounded, color: Colors.black87),
-              label: const Text('View Logistics', style: TextStyle(color: Colors.black87, fontWeight: FontWeight.bold, fontSize: 16)),
+              label: Text(l10n.viewLogistics,
+                  style: TextStyle(
+                      color: Colors.black87,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFE040FB),
                 padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
               ),
             );
           }
@@ -201,34 +249,42 @@ class OrderDetailsScreen extends ConsumerWidget {
     return const SizedBox.shrink(); // No actions for completed/rejected
   }
 
-  Future<void> _handleAccept(BuildContext context, WidgetRef ref, String id) async {
-    final confirm = await _showConfirmDialog(context, 'Accept Deal', 'Are you sure you want to accept this deal? This will mark the listing as sold and reject all other pending requests automatically.');
+  Future<void> _handleAccept(BuildContext context, WidgetRef ref, String id, dynamic l10n) async {
+    final confirm = await _showConfirmDialog(context, l10n.acceptDeal, l10n.confirmAcceptDealMessage, l10n);
     if (confirm == true) {
-      final success = await ref.read(orderActionProvider.notifier).acceptOrder(id);
+      final success =
+          await ref.read(orderActionProvider.notifier).acceptOrder(id);
       if (success && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Deal accepted!')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.dealAccepted)));
       }
     }
   }
 
-  Future<void> _handleReject(BuildContext context, WidgetRef ref, String id) async {
-    final confirm = await _showConfirmDialog(context, 'Reject Deal', 'Are you sure you want to reject this deal?');
+  Future<void> _handleReject(BuildContext context, WidgetRef ref, String id, dynamic l10n) async {
+    final confirm = await _showConfirmDialog(context, l10n.rejectDeal, l10n.confirmRejectDealMessage, l10n);
     if (confirm == true) {
-      final success = await ref.read(orderActionProvider.notifier).updateOrderStatus(id, OrderStatus.rejected);
+      final success = await ref
+          .read(orderActionProvider.notifier)
+          .updateOrderStatus(id, OrderStatus.rejected);
       if (success && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Deal rejected')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.dealRejected)));
       }
     }
   }
 
-  Future<void> _handleUpdateStatus(BuildContext context, WidgetRef ref, String id, OrderStatus status) async {
-    final success = await ref.read(orderActionProvider.notifier).updateOrderStatus(id, status);
+  Future<void> _handleUpdateStatus(BuildContext context, WidgetRef ref, String id, OrderStatus status, dynamic l10n) async {
+    final success = await ref
+        .read(orderActionProvider.notifier)
+        .updateOrderStatus(id, status);
     if (success && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Status updated to ${status.displayName}')));
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.statusUpdatedTo(status.displayName))));
     }
   }
 
-  Future<bool?> _showConfirmDialog(BuildContext context, String title, String content) {
+  Future<bool?> _showConfirmDialog(BuildContext context, String title, String content, dynamic l10n) {
     return showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -238,11 +294,13 @@ class OrderDetailsScreen extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel', style: TextStyle(color: Colors.white54)),
+            child:
+                Text(l10n.cancel, style: TextStyle(color: Colors.white54)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Confirm', style: TextStyle(color: Color(0xFF00E676))),
+            child: Text(l10n.confirm,
+                style: TextStyle(color: Color(0xFF00E676))),
           ),
         ],
       ),

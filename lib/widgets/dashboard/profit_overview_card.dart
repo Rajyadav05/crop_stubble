@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/localization_helper.dart';
+import '../../utils/currency_formatter.dart';
 
 class ProfitOverviewCard extends StatelessWidget {
   final double totalEarnings;
@@ -18,6 +20,7 @@ class ProfitOverviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20.0),
       child: Container(
@@ -42,10 +45,10 @@ class ProfitOverviewCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Total Earnings',
-                    style: TextStyle(
+                    l10n.totalEarnings,
+                    style: const TextStyle(
                       color: Colors.white70,
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
@@ -55,7 +58,8 @@ class ProfitOverviewCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Flexible(
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(12),
@@ -63,11 +67,13 @@ class ProfitOverviewCard extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.eco_rounded, color: Color(0xFF69F0AE), size: 14),
+                        const Icon(Icons.eco_rounded,
+                            color: Color(0xFF69F0AE), size: 14),
                         const SizedBox(width: 4),
                         Flexible(
                           child: Text(
-                            '${carbonSaved.toStringAsFixed(1)}T Carbon Saved',
+                            l10n.carbonSavedValue(
+                                carbonSaved.toStringAsFixed(1)),
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 11,
@@ -88,7 +94,7 @@ class ProfitOverviewCard extends StatelessWidget {
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
               child: Text(
-                '₹ ${totalEarnings.toStringAsFixed(0)}',
+                CurrencyFormatter.format(totalEarnings),
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 32,
@@ -102,11 +108,18 @@ class ProfitOverviewCard extends StatelessWidget {
             const SizedBox(height: 16),
             Row(
               children: [
-                _buildStatColumn('Pending Payments', '₹ ${pendingPayments.toStringAsFixed(0)}', Icons.pending_actions_rounded),
+                _buildStatColumn(
+                    l10n.pendingPayments,
+                    CurrencyFormatter.format(pendingPayments),
+                    Icons.pending_actions_rounded),
                 const SizedBox(width: 8),
-                _buildStatColumn('Estimated Value', '₹ ${estimatedValue.toStringAsFixed(0)}', Icons.analytics_outlined),
+                _buildStatColumn(
+                    l10n.estimatedValue,
+                    CurrencyFormatter.format(estimatedValue),
+                    Icons.analytics_outlined),
                 const SizedBox(width: 8),
-                _buildStatColumn('Active Listings', '$activeListings', Icons.inventory_2_outlined),
+                _buildStatColumn(l10n.activeListings, '$activeListings',
+                    Icons.inventory_2_outlined),
               ],
             ),
           ],
@@ -131,7 +144,7 @@ class ProfitOverviewCard extends StatelessWidget {
                     color: Colors.white70,
                     fontSize: 11,
                   ),
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),

@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/localization/localization_helper.dart';
 import '../../models/transaction_model.dart';
 import '../../providers/payments_provider.dart';
 import '../../widgets/payments/payment_status_chip.dart';
+import '../../utils/currency_formatter.dart';
 
 class SettlementManagementScreen extends ConsumerStatefulWidget {
   const SettlementManagementScreen({super.key});
 
   @override
-  ConsumerState<SettlementManagementScreen> createState() => _SettlementManagementScreenState();
+  ConsumerState<SettlementManagementScreen> createState() =>
+      _SettlementManagementScreenState();
 }
 
-class _SettlementManagementScreenState extends ConsumerState<SettlementManagementScreen> {
+class _SettlementManagementScreenState
+    extends ConsumerState<SettlementManagementScreen> {
   @override
   Widget build(BuildContext context) {
     final transactionsAsync = ref.watch(allTransactionsProvider);
@@ -21,7 +25,7 @@ class _SettlementManagementScreenState extends ConsumerState<SettlementManagemen
     return Scaffold(
       backgroundColor: const Color(0xFF0d0d0d),
       appBar: AppBar(
-        title: const Text('Settlement Management'),
+        title: Text(context.l10n.settlementManagement),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.pop(),
@@ -30,20 +34,30 @@ class _SettlementManagementScreenState extends ConsumerState<SettlementManagemen
       body: Stack(
         children: [
           transactionsAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator(color: Color(0xFF69F0AE))),
-            error: (e, _) => Center(child: Text('Error: $e', style: const TextStyle(color: Colors.redAccent))),
+            loading: () => const Center(
+                child: CircularProgressIndicator(color: Color(0xFF69F0AE))),
+            error: (e, _) => Center(
+                child: Text('${context.l10n.error}: $e',
+                    style: const TextStyle(color: Colors.redAccent))),
             data: (transactions) {
               // Show only pending and processing transactions for settlement
-              final pending = transactions.where((t) => t.paymentStatus == PaymentStatus.pending || t.paymentStatus == PaymentStatus.processing).toList();
+              final pending = transactions
+                  .where((t) =>
+                      t.paymentStatus == PaymentStatus.pending ||
+                      t.paymentStatus == PaymentStatus.processing)
+                  .toList();
 
               if (pending.isEmpty) {
-                return const Center(
+                return Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.check_circle_outline, size: 64, color: Color(0xFF00E676)),
-                      SizedBox(height: 16),
-                      Text('All settlements processed!', style: TextStyle(color: Colors.white54, fontSize: 16)),
+                      const Icon(Icons.check_circle_outline,
+                          size: 64, color: Color(0xFF00E676)),
+                      const SizedBox(height: 16),
+                      Text(context.l10n.allSettlementsProcessed,
+                          style: const TextStyle(
+                              color: Colors.white54, fontSize: 16)),
                     ],
                   ),
                 );
@@ -76,7 +90,8 @@ class _SettlementManagementScreenState extends ConsumerState<SettlementManagemen
     );
   }
 
-  Widget _buildSettlementCard(BuildContext context, WidgetRef ref, TransactionModel t) {
+  Widget _buildSettlementCard(
+      BuildContext context, WidgetRef ref, TransactionModel t) {
     return Card(
       color: const Color(0xFF1a1a1a),
       shape: RoundedRectangleBorder(
@@ -92,25 +107,31 @@ class _SettlementManagementScreenState extends ConsumerState<SettlementManagemen
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  '₹${t.netFarmerEarning.toStringAsFixed(0)}',
-                  style: const TextStyle(color: Color(0xFF69F0AE), fontSize: 20, fontWeight: FontWeight.bold),
+                  CurrencyFormatter.format(t.netFarmerEarning),
+                  style: const TextStyle(
+                      color: Color(0xFF69F0AE),
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold),
                 ),
                 PaymentStatusChip(status: t.paymentStatus),
               ],
             ),
             const SizedBox(height: 12),
-            Text('Order: ${t.orderId.substring(0, 8)}...', style: const TextStyle(color: Colors.white54, fontSize: 12)),
+            Text('${context.l10n.orders}: ${t.orderId.substring(0, 8)}...',
+                style: const TextStyle(color: Colors.white54, fontSize: 12)),
             const SizedBox(height: 16),
-
             if (t.paymentStatus == PaymentStatus.pending) ...[
               ElevatedButton(
                 onPressed: () => _showProcessDialog(context, ref, t),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF40C4FF),
                   minimumSize: const Size(double.infinity, 44),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10)),
                 ),
-                child: const Text('Process Settlement', style: TextStyle(color: Colors.black87, fontWeight: FontWeight.bold)),
+                child: Text(context.l10n.processSettlement,
+                    style: const TextStyle(
+                        color: Colors.black87, fontWeight: FontWeight.bold)),
               ),
             ] else if (t.paymentStatus == PaymentStatus.processing) ...[
               ElevatedButton(
@@ -118,9 +139,12 @@ class _SettlementManagementScreenState extends ConsumerState<SettlementManagemen
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF00E676),
                   minimumSize: const Size(double.infinity, 44),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10)),
                 ),
-                child: const Text('Mark Payment Complete', style: TextStyle(color: Colors.black87, fontWeight: FontWeight.bold)),
+                child: Text(context.l10n.markPaymentComplete,
+                    style: const TextStyle(
+                        color: Colors.black87, fontWeight: FontWeight.bold)),
               ),
             ],
           ],
@@ -129,7 +153,8 @@ class _SettlementManagementScreenState extends ConsumerState<SettlementManagemen
     );
   }
 
-  Future<void> _showProcessDialog(BuildContext context, WidgetRef ref, TransactionModel t) async {
+  Future<void> _showProcessDialog(
+      BuildContext context, WidgetRef ref, TransactionModel t) async {
     String reference = '';
     PaymentMode selectedMode = PaymentMode.bank_transfer;
 
@@ -140,19 +165,26 @@ class _SettlementManagementScreenState extends ConsumerState<SettlementManagemen
           builder: (ctx, setDialogState) {
             return AlertDialog(
               backgroundColor: const Color(0xFF1a1a1a),
-              title: const Text('Process Settlement', style: TextStyle(color: Colors.white)),
+              title: Text(context.l10n.processSettlement,
+                  style: const TextStyle(color: Colors.white)),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   DropdownButtonFormField<PaymentMode>(
-                    value: selectedMode,
-                    decoration: const InputDecoration(labelText: 'Payment Mode'),
-                    items: PaymentMode.values.map((m) => DropdownMenuItem(value: m, child: Text(m.displayName))).toList(),
+                    initialValue: selectedMode,
+                    decoration:
+                        InputDecoration(labelText: context.l10n.paymentMode),
+                    items: PaymentMode.values
+                        .map((m) => DropdownMenuItem(
+                            value: m,
+                            child: Text(_paymentModeLabel(context, m))))
+                        .toList(),
                     onChanged: (v) => setDialogState(() => selectedMode = v!),
                   ),
                   const SizedBox(height: 16),
                   TextField(
-                    decoration: const InputDecoration(labelText: 'Settlement Reference'),
+                    decoration: InputDecoration(
+                        labelText: context.l10n.settlementReference),
                     onChanged: (v) => reference = v,
                   ),
                 ],
@@ -160,11 +192,13 @@ class _SettlementManagementScreenState extends ConsumerState<SettlementManagemen
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(ctx, false),
-                  child: const Text('Cancel', style: TextStyle(color: Colors.white54)),
+                  child: const Text('Cancel',
+                      style: TextStyle(color: Colors.white54)),
                 ),
                 TextButton(
                   onPressed: () => Navigator.pop(ctx, true),
-                  child: const Text('Process', style: TextStyle(color: Color(0xFF40C4FF))),
+                  child: Text(context.l10n.process,
+                      style: const TextStyle(color: Color(0xFF40C4FF))),
                 ),
               ],
             );
@@ -174,38 +208,62 @@ class _SettlementManagementScreenState extends ConsumerState<SettlementManagemen
     );
 
     if (confirm == true) {
-      final success = await ref.read(paymentActionProvider.notifier).processSettlement(t.id, reference, selectedMode);
+      final success = await ref
+          .read(paymentActionProvider.notifier)
+          .processSettlement(t.id, reference, selectedMode);
       if (success && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Settlement processing initiated.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(context.l10n.settlementProcessingInitiated)));
       }
     }
   }
 
-  Future<void> _handleComplete(BuildContext context, WidgetRef ref, String transactionId) async {
+  Future<void> _handleComplete(
+      BuildContext context, WidgetRef ref, String transactionId) async {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1a1a1a),
-        title: const Text('Complete Payment', style: TextStyle(color: Colors.white)),
-        content: const Text('Mark this settlement as completed? This action is final.', style: TextStyle(color: Colors.white70)),
+        title: Text(context.l10n.completePaymentTitle,
+            style: const TextStyle(color: Colors.white)),
+        content: Text(context.l10n.confirmCompletePaymentMessage,
+            style: const TextStyle(color: Colors.white70)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel', style: TextStyle(color: Colors.white54)),
+            child:
+                const Text('Cancel', style: TextStyle(color: Colors.white54)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Complete', style: TextStyle(color: Color(0xFF00E676))),
+            child: Text(context.l10n.complete,
+                style: const TextStyle(color: Color(0xFF00E676))),
           ),
         ],
       ),
     );
 
     if (confirm == true) {
-      final success = await ref.read(paymentActionProvider.notifier).completeSettlement(transactionId);
+      final success = await ref
+          .read(paymentActionProvider.notifier)
+          .completeSettlement(transactionId);
       if (success && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Payment marked as completed!')));
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(context.l10n.paymentMarkedAsCompleted)));
       }
+    }
+  }
+
+  String _paymentModeLabel(BuildContext context, PaymentMode mode) {
+    switch (mode) {
+      case PaymentMode.manual:
+        return context.l10n.paymentModeManual;
+      case PaymentMode.bank_transfer:
+        return context.l10n.paymentModeBankTransfer;
+      case PaymentMode.upi:
+        return context.l10n.paymentModeUpi;
+      case PaymentMode.cash:
+        return context.l10n.paymentModeCash;
     }
   }
 }

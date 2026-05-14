@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/fields_notifier.dart';
+import '../core/localization/localization_helper.dart';
 
 class FilterBottomSheet extends StatelessWidget {
   const FilterBottomSheet({super.key});
@@ -37,13 +38,13 @@ class FilterBottomSheet extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Row(
+                  Row(
                     children: [
-                      Icon(Icons.filter_list_rounded, color: Color(0xFF69F0AE)),
+                      const Icon(Icons.filter_list_rounded, color: Color(0xFF69F0AE)),
                       SizedBox(width: 8),
                       Text(
-                        'Filter Fields',
-                        style: TextStyle(
+                        context.l10n.filterFields,
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
@@ -57,33 +58,33 @@ class FilterBottomSheet extends StatelessWidget {
                         notifier.setCropFilter(null);
                         notifier.setSortOrder('Newest');
                       },
-                      child: const Text(
-                        'Clear All',
-                        style: TextStyle(color: Colors.redAccent),
+                      child: Text(
+                        context.l10n.clearAll,
+                        style: const TextStyle(color: Colors.redAccent),
                       ),
                     ),
                 ],
               ),
               const SizedBox(height: 24),
-              const Text(
-                'Sort By Date',
-                style: TextStyle(
+              Text(
+                context.l10n.sortByDate,
+                style: const TextStyle(
                     color: Colors.white70,
                     fontSize: 14,
                     fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 8),
               SegmentedButton<String>(
-                segments: const [
+                segments: [
                   ButtonSegment(
                     value: 'Newest',
-                    label: Text('Newest First'),
-                    icon: Icon(Icons.arrow_downward_rounded),
+                    label: Text(context.l10n.newestFirst),
+                    icon: const Icon(Icons.arrow_downward_rounded),
                   ),
                   ButtonSegment(
                     value: 'Oldest',
-                    label: Text('Oldest First'),
-                    icon: Icon(Icons.arrow_upward_rounded),
+                    label: Text(context.l10n.oldestFirst),
+                    icon: const Icon(Icons.arrow_upward_rounded),
                   ),
                 ],
                 selected: {notifier.sortOrder},
@@ -110,20 +111,20 @@ class FilterBottomSheet extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 24),
-              const Text(
-                'Crop Type',
-                style: TextStyle(
+              Text(
+                context.l10n.cropTypeFilter,
+                style: const TextStyle(
                     color: Colors.white70,
                     fontSize: 14,
                     fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 8),
               if (crops.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 8.0),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8.0),
                   child: Text(
-                    'No crop types available to filter.',
-                    style: TextStyle(color: Colors.white54, fontStyle: FontStyle.italic),
+                    context.l10n.noCropTypesAvailable,
+                    style: const TextStyle(color: Colors.white54, fontStyle: FontStyle.italic),
                   ),
                 )
               else
@@ -164,9 +165,9 @@ class FilterBottomSheet extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text('Apply Filters',
+                  child: Text(context.l10n.applyFilters,
                       style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                          const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 ),
               ),
             ],

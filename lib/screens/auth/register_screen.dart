@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/farmer_profile_provider.dart';
+import '../../core/localization/localization_helper.dart';
+
+import '../../core/error_helper.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -30,15 +33,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final confirm = _confirmPasswordController.text.trim();
 
     if (name.isEmpty || username.isEmpty || email.isEmpty || password.isEmpty || confirm.isEmpty) {
-      _showSnack('Please fill in all fields.');
+      _showSnack(context.l10n.fillAllFieldsError);
       return;
     }
     if (password != confirm) {
-      _showSnack('Passwords do not match.');
+      _showSnack(context.l10n.passwordsDoNotMatchError);
       return;
     }
     if (password.length < 6) {
-      _showSnack('Password must be at least 6 characters.');
+      _showSnack(context.l10n.passwordTooShortError);
       return;
     }
 
@@ -61,7 +64,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       // 4. Navigate to onboarding
       if (mounted) context.go('/onboarding');
     } catch (e) {
-      _showSnack('Registration failed: $e');
+      if (isNetworkError(e)) {
+        _showSnack(context.l10n.networkConnectionError);
+      } else {
+        _showSnack(context.l10n.registrationFailed(e.toString().replaceAll('Exception: ', '')));
+      }
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -87,31 +94,31 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               const Icon(Icons.agriculture_rounded,
                   size: 72, color: Color(0xFF00E676)),
               const SizedBox(height: 16),
-              const Text('Create Account',
+              Text(context.l10n.createAccount,
                   style: TextStyle(
                       color: Colors.white,
                       fontSize: 28,
                       fontWeight: FontWeight.bold),
                   textAlign: TextAlign.center),
               const SizedBox(height: 36),
-              _buildField(controller: _nameController, label: 'Full Name',
+              _buildField(controller: _nameController, label: context.l10n.fullName,
                   icon: Icons.person_outline_rounded),
               const SizedBox(height: 16),
-              _buildField(controller: _usernameController, label: 'Username',
+              _buildField(controller: _usernameController, label: context.l10n.username,
                   icon: Icons.alternate_email_rounded),
               const SizedBox(height: 16),
-              _buildField(controller: _emailController, label: 'Email Address',
+              _buildField(controller: _emailController, label: context.l10n.emailAddress,
                   icon: Icons.email_outlined,
                   keyboardType: TextInputType.emailAddress),
               const SizedBox(height: 16),
-              _buildField(controller: _passwordController, label: 'Password',
+              _buildField(controller: _passwordController, label: context.l10n.password,
                   icon: Icons.lock_outline_rounded,
                   obscure: _obscurePassword,
                   toggleObscure: () =>
                       setState(() => _obscurePassword = !_obscurePassword)),
               const SizedBox(height: 16),
               _buildField(controller: _confirmPasswordController,
-                  label: 'Confirm Password',
+                  label: context.l10n.confirmPassword,
                   icon: Icons.lock_outline_rounded,
                   obscure: _obscureConfirm,
                   toggleObscure: () =>
@@ -123,12 +130,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           color: Color(0xFF00E676)))
                   : ElevatedButton(
                       onPressed: _register,
-                      child: const Text('Create Account'),
+                      child: Text(context.l10n.createAccount),
                     ),
               const SizedBox(height: 16),
               TextButton(
                 onPressed: () => context.pop(),
-                child: const Text('Already have an account? Login',
+                child: Text(context.l10n.alreadyHaveAccountLogin,
                     style: TextStyle(color: Color(0xFF69F0AE))),
               ),
             ],

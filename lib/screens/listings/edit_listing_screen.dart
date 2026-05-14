@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../models/listing_model.dart';
 import '../../providers/listing_management_provider.dart';
+import '../../utils/currency_formatter.dart';
 
 class EditListingScreen extends ConsumerStatefulWidget {
   final ListingModel listing;
@@ -164,9 +165,9 @@ class _EditListingScreenState extends ConsumerState<EditListingScreen> {
                   controller: _priceController,
                   keyboardType: TextInputType.number,
                   style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
-                  decoration: const InputDecoration(
-                    prefixText: '₹ ',
-                    prefixStyle: TextStyle(color: Color(0xFF00E676), fontSize: 18, fontWeight: FontWeight.bold),
+                  decoration: InputDecoration(
+                    prefixText: CurrencyFormatter.format(0.0).replaceAll('0', '').replaceAll('.', '').trim() + ' ',
+                    prefixStyle: const TextStyle(color: Color(0xFF00E676), fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                 ),
                 const SizedBox(height: 24),

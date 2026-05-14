@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/localization_helper.dart';
 
 class UploadProgressWidget extends StatelessWidget {
   final bool isUploading;
@@ -28,9 +29,9 @@ class UploadProgressWidget extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Uploading and processing...', 
-                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                Text('Compressing images and saving listing', 
+                Text(context.l10n.uploadingAndProcessing, 
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                Text(context.l10n.compressingImagesAndSavingListing, 
                   style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 12)),
               ],
             ),

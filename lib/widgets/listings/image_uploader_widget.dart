@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../core/localization/localization_helper.dart';
 
 class ImageUploaderWidget extends StatelessWidget {
   final List<File> images;
@@ -31,7 +32,7 @@ class ImageUploaderWidget extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Images (${images.length}/$maxImages)',
+          '${context.l10n.imagesAttached('${images.length}')} (Max: $maxImages)', // Approximate translation
           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 10),
@@ -98,7 +99,7 @@ class ImageUploaderWidget extends StatelessWidget {
               children: [
                 ListTile(
                   leading: const Icon(Icons.camera_alt, color: Color(0xFF69F0AE)),
-                  title: const Text('Take Photo', style: TextStyle(color: Colors.white)),
+                  title: Text(context.l10n.takePhoto, style: const TextStyle(color: Colors.white)),
                   onTap: () {
                     Navigator.pop(ctx);
                     _pickImage(ImageSource.camera);
@@ -106,7 +107,7 @@ class ImageUploaderWidget extends StatelessWidget {
                 ),
                 ListTile(
                   leading: const Icon(Icons.photo_library, color: Color(0xFF69F0AE)),
-                  title: const Text('Choose from Gallery', style: TextStyle(color: Colors.white)),
+                  title: Text(context.l10n.chooseFromGallery, style: const TextStyle(color: Colors.white)),
                   onTap: () {
                     Navigator.pop(ctx);
                     _pickImage(ImageSource.gallery);

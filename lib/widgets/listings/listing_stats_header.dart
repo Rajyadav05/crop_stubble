@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../providers/listing_management_provider.dart';
+import '../../core/localization/localization_helper.dart';
 
 class ListingStatsHeader extends ConsumerWidget {
   const ListingStatsHeader({super.key});
@@ -25,9 +26,9 @@ class ListingStatsHeader extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'My Listings',
-                style: TextStyle(
+              Text(
+                context.l10n.myListings,
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
@@ -45,26 +46,26 @@ class ListingStatsHeader extends ConsumerWidget {
             data: (stats) => Row(
               children: [
                 _StatCard(
-                  label: 'Active',
+                  label: context.l10n.active,
                   value: stats.activeCount.toString(),
                   color: const Color(0xFF00E676),
                 ),
                 const SizedBox(width: 12),
                 _StatCard(
-                  label: 'Pending',
+                  label: context.l10n.paymentStatusPending, // Will use Pending from payments
                   value: stats.pendingCount.toString(),
                   color: Colors.orangeAccent,
                 ),
                 const SizedBox(width: 12),
                 _StatCard(
-                  label: 'Sold',
+                  label: context.l10n.completed, // "Sold" is close to "Completed"
                   value: stats.soldCount.toString(),
                   color: const Color(0xFF40C4FF),
                 ),
               ],
             ),
             loading: () => const Center(child: CircularProgressIndicator(color: Color(0xFF00E676))),
-            error: (e, _) => const Text('Failed to load stats', style: TextStyle(color: Colors.white54)),
+            error: (e, _) => Text(context.l10n.failedToLoadActivity, style: const TextStyle(color: Colors.white54)),
           ),
         ],
       ),

@@ -9,6 +9,7 @@ import '../models/transaction_model.dart';
 import '../models/notification_model.dart';
 import '../models/logistics_model.dart';
 import '../models/listing_model.dart';
+import '../utils/currency_formatter.dart';
 
 final dashboardDataProvider = FutureProvider<DashboardAggregatedData>((ref) async {
   // We use .future to wait for all of these concurrent requests to finish.
@@ -100,7 +101,7 @@ final dashboardDataProvider = FutureProvider<DashboardAggregatedData>((ref) asyn
     recentActivities.add(RecentActivityItem(
       id: 'tx_${t.id}',
       title: 'Payment ${t.paymentStatus.displayName}',
-      subtitle: 'Amount: ₹${t.amount.toStringAsFixed(0)}',
+      subtitle: 'Amount: ${CurrencyFormatter.format(t.amount)}',
       date: t.createdAt,
       type: 'transaction',
       status: t.paymentStatus.displayName,
